@@ -650,7 +650,7 @@ export const pages: Page[] = [
     api,
     fields: [field('label', 'Label', i ? 'Service notifications' : 'Accessible stops only'), disabled],
     usage: i
-      ? 'TTC.ca uses a checked square for binary stop filters. The switch keeps that visual treatment and applies a preference immediately. The sliders in the preview toolbar belong to the documentation.'
+      ? 'TTC.ca uses a checked square for binary stop filters. The switch keeps that visual treatment and applies a preference immediately. The preview settings use this same control.'
       : 'Use a positive label. Keep unrelated selections independent and group related choices under a legend.',
     access:
       'Click anywhere on the label or press Space on the focused input. The checked state is exposed programmatically.',

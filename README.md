@@ -150,7 +150,7 @@ Use the [colour guide](https://dpappo.github.io/ttc-design-system/#colour) to ch
 
 ### Fidelity and scope
 
-The [graphic register and source notes](docs/fidelity.md) distinguish plate artwork, editable layouts, installed examples and web controls. The [service alert tabs](https://www.ttc.ca/service-alerts), [route listings](https://www.ttc.ca/routes-and-schedules) and [public website](https://www.ttc.ca/customer-service/contact-us) provide the screen references. The guide's navigation, preview tools and theme are documentation features. The archive preserves historic marks and service plans. Check current conditions independently before presenting travel information.
+The [graphic register and source notes](docs/fidelity.md) distinguish plate artwork, editable layouts, installed examples and web controls. The [service alert tabs](https://www.ttc.ca/service-alerts), [route listings](https://www.ttc.ca/routes-and-schedules) and [public website](https://www.ttc.ca/customer-service/contact-us) provide the screen references. The guide uses the same React components it documents. See [navigation and search](src/main.tsx), [playground tabs and settings](src/Playground.tsx) and [drawing filters](src/Manual.tsx). The archive preserves historic marks and service plans. Check current conditions independently before presenting travel information.
 
 ## Develop locally
 

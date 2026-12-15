@@ -164,6 +164,11 @@ try {
   await scan('lightbox')
   await escape()
   await button('About').click()
+  await page.getByText('Design and code', { exact: true }).click()
+  assert.equal(
+    await page.getByRole('link', { name: 'GitHub repository' }).getAttribute('href'),
+    'https://github.com/dpappo/ttc-design-system',
+  )
   await page.getByText('Photography credits', { exact: true }).click()
   assert.equal(await page.locator('.about li').count(), 18)
   await escape()

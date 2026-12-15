@@ -1,11 +1,11 @@
-import { magazineUrl } from './assets'
+import { magazineUrl, repositoryUrl } from './assets'
 import { Graphics, Manual } from './Manual'
-import { ArrowRightIcon } from '@phosphor-icons/react'
+import { ArrowMark } from './ArrowMark'
 import { StationTile } from '../library'
 import { pages, type Page } from './catalog'
 import { Accessibility, Colours, Iconography, Identity, Layout, Typography } from './Foundations'
 import { Photos, References } from './Research'
-import { Code, Download, archive } from './util'
+import { Code, Download, External, archive } from './util'
 import './guide.css'
 
 function Overview() {
@@ -33,18 +33,25 @@ function Overview() {
           kit for prototypes, editorial projects and digital interfaces. Station details, directions and
           departure times in demos are illustrative. This project is unaffiliated with the TTC.
         </p>
+        <h3>How this guide uses the kit</h3>
+        <p>
+          The navigation uses <a href="#accordion">Accordion</a> to group pages. On each component page,{' '}
+          <a href="#tabs">Tabs</a> switches between the preview and its code. See how the{' '}
+          <External href={repositoryUrl + '/blob/main/src/Playground.tsx'}>playground</External> connects
+          those tabs to the fields below them.
+        </p>
         <div className="buttons-row">
           <a className="download" href="#installation">
-            Install the library <ArrowRightIcon />
+            Install the library <ArrowMark way="right" size={24} />
           </a>
           <a className="download" href="#graphics">
-            Browse 889 drawings <ArrowRightIcon />
+            Browse 889 drawings <ArrowMark way="right" size={24} />
           </a>
           <a className="download" href="#sources">
-            Read the sources <ArrowRightIcon />
+            Read the sources <ArrowMark way="right" size={24} />
           </a>
           <a className="download" href={magazineUrl}>
-            Read Transfer <ArrowRightIcon />
+            Read Transfer <ArrowMark way="right" size={24} />
           </a>
         </div>
       </section>

@@ -9,3 +9,4 @@ export function asset(path: string) {
 }
 
 export const magazineUrl = window.TTC_FILES ? './Transfer.html' : './transfer/'
+export const repositoryUrl = 'https://github.com/dpappo/ttc-design-system'

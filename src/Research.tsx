@@ -1,7 +1,7 @@
 import { commons, photos, licenceLink } from './photoData'
 import { asset } from './assets'
 import { useState } from 'react'
-import { ArrowLeftIcon, ArrowRightIcon, ArrowUpRightIcon } from '@phosphor-icons/react'
+import { ArrowMark } from './ArrowMark'
 import { Dialog } from '../library'
 import { External } from './util'
 
@@ -180,7 +180,7 @@ export function References({ ids = Object.keys(records) }: { ids?: string[] }) {
               <strong>{title}</strong>
               <small>{caption}</small>
             </span>
-            <ArrowUpRightIcon aria-hidden size={18} />
+            <ArrowMark way="up-right" size={24} />
           </a>
         )
       })}
@@ -218,7 +218,7 @@ export function Photos({ subset, credits = false }: { subset?: number[]; credits
               />
               <strong>
                 {title}
-                <ArrowUpRightIcon size={16} aria-hidden />
+                <ArrowMark way="up-right" size={22} />
               </strong>
               <small>
                 {photographer} · {licence}
@@ -231,7 +231,7 @@ export function Photos({ subset, credits = false }: { subset?: number[]; credits
         open={index >= 0}
         title={name || 'Photograph'}
         onClose={() => setIndex(-1)}
-        className="viewer"
+        className="photo-dialog"
       >
         {src && (
           <>
@@ -248,14 +248,14 @@ export function Photos({ subset, credits = false }: { subset?: number[]; credits
                   aria-label="Previous photo"
                   onClick={() => setIndex((index + photos.length - 1) % photos.length)}
                 >
-                  <ArrowLeftIcon />
+                  <ArrowMark way="left" />
                 </button>
                 <button
                   className="icon"
                   aria-label="Next photo"
                   onClick={() => setIndex((index + 1) % photos.length)}
                 >
-                  <ArrowRightIcon />
+                  <ArrowMark way="right" />
                 </button>
               </div>
             </div>

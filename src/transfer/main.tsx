@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BookmarkSimpleIcon, ListIcon, MagnifyingGlassIcon } from '@phosphor-icons/react'
 import { Accordion, Button, Dialog, TextField, Pictogram } from '../../library'
+import { ArrowMark } from '../ArrowMark'
+import { repositoryUrl } from '../assets'
 import {
-  ArrowMark,
   Cover,
   Credit,
   Gallery,
@@ -202,13 +203,12 @@ function About() {
             label: 'Design and code',
             content: (
               <p>
-                Explore the <a href={guide + '#graphics'}>wayfinding graphics</a>, compare{' '}
-                <a href={guide + '#station-tiles'}>station tiles</a> or read the{' '}
-                <a href="https://github.com/dpappo/ttc-design-system/tree/main/src/transfer">
-                  magazine source
-                </a>
-                . This issue uses the Station typeface by Nick Matavka and symbols from the TTC’s 2014
-                wayfinding manual. The red route labels follow the proportions on the TTC’s{' '}
+                Explore the <a href={guide + '#graphics'}>wayfinding graphics</a> and compare{' '}
+                <a href={guide + '#station-tiles'}>station tiles</a>. Browse the{' '}
+                <a href={repositoryUrl + '/tree/main/src/transfer'}>magazine source</a> or the full{' '}
+                <a href={repositoryUrl}>GitHub repository</a>. This issue uses the Station typeface by
+                Nick Matavka and symbols from the TTC’s 2014 wayfinding manual. The red route labels
+                follow the proportions on the TTC’s{' '}
                 <a href="https://www.ttc.ca/routes-and-schedules/504/0">504 King page</a>.
               </p>
             ),

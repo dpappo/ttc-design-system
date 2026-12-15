@@ -30,6 +30,7 @@ try {
     console.log('Verified offline download', name)
   }
   await page.keyboard.press('Escape')
+  await page.locator('aside summary').filter({ hasText: 'Resources' }).click()
   await page.locator('aside [href="#photographs"]').click()
   await page.locator('aside [href="#photographs"][aria-current]').waitFor()
   assert.equal(await page.locator('.photos img').count(), 10)

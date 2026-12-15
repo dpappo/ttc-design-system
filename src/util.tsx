@@ -1,12 +1,7 @@
+import { ArrowMark } from './ArrowMark'
 import { asset } from './assets'
 import { useState, type ReactNode } from 'react'
-import {
-  CheckIcon,
-  CopyIcon,
-  ArrowUpRightIcon,
-  LinkIcon,
-  DownloadSimpleIcon,
-} from '@phosphor-icons/react'
+import { CheckIcon, CopyIcon, LinkIcon, DownloadSimpleIcon } from '@phosphor-icons/react'
 
 export function Copy({
   value,
@@ -73,7 +68,7 @@ export function Code({ text, heading = 'React · TSX' }: { text: string; heading
 export function External({ href, children }: { href: string; children: ReactNode }) {
   return (
     <a href={href} target="_blank" rel="noreferrer">
-      {children} <ArrowUpRightIcon size={14} aria-hidden />
+      {children} <ArrowMark way="up-right" size={19} />
     </a>
   )
 }

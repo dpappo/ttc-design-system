@@ -31,6 +31,14 @@ async function jump(id) {
     id,
   )
 }
+async function checkRepositoryLink() {
+  const link = page.getByRole('link', { name: 'GitHub repository' })
+  await link.waitFor()
+  assert.equal(await link.getAttribute('href'), 'https://github.com/dpappo/ttc-design-system')
+  assert.equal(await link.getAttribute('target'), '_blank')
+  assert.equal(await link.getAttribute('rel'), 'noreferrer')
+}
+const exampleTabs = page.getByRole('tablist', { name: 'Example view' })
 const axeResults = new Map()
 async function scan(name) {
   const report = await new AxeBuilder({ page })
@@ -47,6 +55,12 @@ try {
   await page.goto(root)
   await check('.ttc-wall-name')
   await page.evaluate(() => document.fonts.ready)
+  await checkRepositoryLink()
+  await check('.top .ttc-button.kit-button')
+  await check('.top .ttc-symbol')
+  await check('.side .ttc-accordion a[aria-current]')
+  await check('.control-station .ttc-field select')
+  await check('.control-name .ttc-field input')
   const slugs = await page
     .locator('aside a[href^="#"]')
     .evaluateAll((links) => links.map((a) => a.hash.slice(1)))
@@ -70,13 +84,13 @@ try {
       if (clipping.length) errors.push(width + ' ' + id + ' ' + clipping.join(','))
       if (width === 1440) {
         await scan(id)
-        if (await page.locator('.preview-bar').count()) {
-          await click('.preview-tabs button:last-child')
+        if (await page.locator('.playground').count()) {
+          await exampleTabs.getByRole('tab', { name: 'Code' }).click()
           await writeFile(
             'node_modules/.cache/samples/' + id + '.tsx',
             await page.locator('pre code').innerText(),
           )
-          await click('.preview-tabs button:first-child')
+          await exampleTabs.getByRole('tab', { name: 'Preview' }).click()
         }
       }
     }
@@ -85,12 +99,14 @@ try {
   console.log('Issues:', errors.length, Array.from(axeResults).slice(0, 25), errors)
   await jump('station-tiles')
   await click('.menu-toggle')
+  await checkRepositoryLink()
+  await page.locator('.menu summary').filter({ hasText: 'Foundations' }).click()
   await click('.menu .side a[href="#colour"]')
   await check('.contrast')
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.keyboard.press('Control+k')
   await check('.search-panel')
-  await page.waitForSelector('.search-panel input:focus')
+  await page.waitForSelector('.search-panel .ttc-field input:focus')
   await page.keyboard.type('station tiles')
   assert.equal(await page.locator('.search-panel input').inputValue(), 'station tiles')
   await page.keyboard.press('Enter')
@@ -99,18 +115,22 @@ try {
   await page.locator('.control-name input').fill('Toronto')
   await click('.tile-controls [role="switch"]')
   await check('.station-tiles [data-band=false]')
-  await click('.preview-tabs button:last-child')
+  await exampleTabs.getByRole('tab', { name: 'Code' }).click()
   assert.match(await page.locator('pre code').innerText(), /Toronto/)
   await click('.codebox .copy')
   assert.match(await page.evaluate(() => navigator.clipboard.readText()), /Christie/)
-  await click('.preview-tabs button:first-child')
+  await exampleTabs.getByRole('tab', { name: 'Preview' }).click()
   await click('[aria-label="Expand preview"]')
-  await check('.expanded[open]')
+  await check('.preview-dialog[open]')
   await page.keyboard.press('Escape')
   await click('[aria-label="Reset preview"]')
   assert.equal(await page.locator('.station-tiles .ttc-wall-name').innerText(), 'ST. GEORGE')
   await click('[aria-label="Next variants"]')
+  await exampleTabs.getByRole('tab', { name: 'Preview' }).focus()
+  await page.keyboard.press('ArrowRight')
+  await check('.playground .codebox')
   await click('.variant-grid button')
+  await check('.playground .stage')
   assert.equal(await page.locator('.station-tiles .ttc-wall-name').innerText(), 'CHESTER')
   await click('.kit-button')
   for (const link of await page.locator('.downloads [download]').all()) {
@@ -139,9 +159,9 @@ try {
   await page.keyboard.press('Escape')
   assert(await page.locator('.stage .ttc-button').evaluate((el) => document.activeElement === el))
   await jump('tabs')
-  await page.locator('[role=tab]').first().focus()
+  await page.locator('.stage [role=tab]').first().focus()
   await page.keyboard.press('ArrowRight')
-  assert.equal(await page.locator('[role=tab][aria-selected=true]').textContent(), 'Streetcar')
+  assert.equal(await page.locator('.stage [role=tab][aria-selected=true]').textContent(), 'Streetcar')
   await jump('manual')
   assert.equal(await page.locator('.sign-schedule>div').count(), 75)
   await page.getByLabel('Search name, code or mount').fill('C-14')
@@ -159,18 +179,18 @@ try {
   assert.ok(await page.locator('.zoom-area').evaluate((el) => el.scrollWidth >= 3.99 * el.clientWidth))
   await page.keyboard.press('Escape')
   await page.locator('.proof-view').waitFor({ state: 'hidden' })
-  await page.locator('[aria-label="Graphic family"]').selectOption('A-20')
+  await page.getByLabel('Graphic family').selectOption('A-20')
   assert.match(await page.locator('.plate-count').innerText(), /of 70/)
   await page.getByLabel('Symbol only').check()
   assert.equal(
     await page.locator('.plate-inspector .plate-face > svg[role=img]').getAttribute('viewBox'),
     '0 0 4000 4000',
   )
-  await page.locator('[aria-label="Graphic family"]').selectOption('B-07')
+  await page.getByLabel('Graphic family').selectOption('B-07')
   assert.match(await page.locator('.plate-count').innerText(), /of 148/)
   await jump('graphics')
   await check('.plate-inspector svg')
-  await page.locator('[aria-label="Graphic family"]').selectOption('G-04')
+  await page.getByLabel('Graphic family').selectOption('G-04')
   assert.match(await page.locator('.plate-count').innerText(), /397/)
   await page.getByLabel('Search by name or code').fill('G-04-D128')
   assert.equal(await page.locator('.plate-grid a').count(), 2)
@@ -188,7 +208,7 @@ try {
   assert.equal(await page.locator('.plate-inspector svg rect').count(), 0)
   const [svgFile] = await Promise.all([
     page.waitForEvent('download'),
-    click('.plate-inspector .download'),
+    page.getByRole('button', { name: 'Download SVG', exact: true }).click(),
   ])
   const xml = await (await import('node:fs/promises')).readFile(await svgFile.path(), 'utf8')
   assert.equal(svgFile.suggestedFilename(), 'G-04-A001.svg')
@@ -201,13 +221,20 @@ try {
     ),
     3,
   )
-  await page.locator('[aria-label="Graphic family"]').selectOption('G-01')
+  await page.getByLabel('Graphic family').selectOption('G-01')
   await page.getByLabel('Search by name or code').clear()
   await click('[aria-label="Next graphics"]')
   assert.equal(await page.locator('.plate-grid a').count(), 3)
   assert.equal(await page.locator('.assembled').count(), 15)
-  await page.locator('.assembled summary').first().click()
-  await check('.assembled[open]>svg')
+  await page.locator('details:has(.assembled) summary').first().click()
+  await check('details[open] .assembled > svg')
+  assert.equal(
+    await page
+      .locator('.assembled > svg')
+      .first()
+      .evaluate((el) => getComputedStyle(el).transform),
+    'none',
+  )
   console.log('Interactive checks complete')
   if (axeResults.size) console.log(Array.from(axeResults).slice(-15))
   assert.deepEqual(errors, [])

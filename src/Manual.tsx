@@ -1,12 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import {
-  ArrowLeftIcon,
-  ArrowRightIcon,
-  DownloadSimpleIcon,
-  ArrowsOutIcon,
-  MagnifyingGlassIcon,
-} from '@phosphor-icons/react'
-import { Dialog } from '../library/controls'
+import { DownloadSimpleIcon, ArrowsOutIcon } from '@phosphor-icons/react'
+import { Accordion, Button, Checkbox, Dialog, Select, TextField } from '../library'
+import { ArrowMark } from './ArrowMark'
 import { Graphic, type Plate } from '../library/Graphic'
 import { modules } from '../library/modules'
 import { roomLayers, faceSizes, mapSchedule } from '../library/sheetData'
@@ -80,29 +75,6 @@ const pageSize = 30
 function locator() {
   return location.hash.split('/')[1] || ''
 }
-function SearchField({
-  label,
-  value,
-  update,
-}: {
-  label: string
-  value: string
-  update: (q: string) => void
-}) {
-  return (
-    <label className="manual-search">
-      <MagnifyingGlassIcon size={19} aria-hidden />
-      <input
-        aria-label={label}
-        type="search"
-        placeholder={label}
-        value={value}
-        onChange={(e) => update(e.target.value)}
-      />
-    </label>
-  )
-}
-
 export function Graphics() {
   const [drawings, set] = useState<Plates | undefined>(loaded)
   const [error, fail] = useState(false)
@@ -258,44 +230,32 @@ export function Graphics() {
             <p>Several vertical panels have an empty symbol field in this edition.</p>
           )}
           <div className="plate-tools">
-            <label>
-              Size{' '}
-              <select value={size} onChange={(e) => resize(Number(e.target.value))}>
-                {[16, 24, 32, 48, 64, 88, 128, 160, 192].map((s) => (
-                  <option value={s} key={s}>
-                    {s} px
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              <input type="checkbox" checked={proof} onChange={(e) => setProof(e.target.checked)} /> PDF
-              colours
-            </label>
+            <Select label="Size" value={size} onChange={(e) => resize(Number(e.target.value))}>
+              {[16, 24, 32, 48, 64, 88, 128, 160, 192].map((s) => (
+                <option value={s} key={s}>
+                  {s} px
+                </option>
+              ))}
+            </Select>
+            <Checkbox label="PDF colours" checked={proof} onChange={(e) => setProof(e.target.checked)} />
             {!!room && (
-              <label>
-                <input type="checkbox" checked={crop} onChange={(e) => cropTo(e.target.checked)} />{' '}
-                Symbol only
-              </label>
+              <Checkbox label="Symbol only" checked={crop} onChange={(e) => cropTo(e.target.checked)} />
             )}
             {!!dark && (
-              <label>
-                <input type="checkbox" checked={background} onChange={(e) => show(e.target.checked)} />{' '}
-                Panel
-              </label>
+              <Checkbox label="Panel" checked={background} onChange={(e) => show(e.target.checked)} />
             )}
           </div>
-          <button className="download" onClick={download}>
+          <Button onClick={download}>
             <DownloadSimpleIcon size={18} aria-hidden />
             Download SVG
-          </button>
+          </Button>
         </div>
       </section>
       <Dialog
         title={displayKey(current) + ' · ' + name}
         open={zoom > 0}
         onClose={() => magnify(0)}
-        className="viewer proof-view"
+        className="photo-dialog proof-view"
       >
         {zoom > 0 && (
           <>
@@ -311,14 +271,14 @@ export function Graphics() {
             </div>
             <div className="zoom-levels">
               {[1, 2, 4].map((level) => (
-                <button
-                  type="button"
+                <Button
+                  variant={zoom === level ? 'primary' : 'secondary'}
                   key={level}
                   aria-pressed={zoom === level}
                   onClick={() => magnify(level)}
                 >
                   {level}×
-                </button>
+                </Button>
               ))}
               <External href={pdf(n)}>PDF sheet {n}</External>
             </div>
@@ -332,16 +292,17 @@ export function Graphics() {
           <Download name="ttc-graphics.zip">Download SVG set</Download>
         </div>
         <div className="manual-filters">
-          <SearchField
+          <TextField
+            type="search"
             label="Search by name or code"
             value={query}
-            update={(v) => {
-              type(v)
+            onChange={(e) => {
+              type(e.target.value)
               clearSelection()
             }}
           />
-          <select
-            aria-label="Graphic family"
+          <Select
+            label="Graphic family"
             value={group}
             onChange={(e) => {
               filter(e.target.value)
@@ -355,7 +316,7 @@ export function Graphics() {
                 {label} ({all.filter((id) => id.startsWith(value)).length})
               </option>
             ))}
-          </select>
+          </Select>
         </div>
         <div className="plate-count">
           <span role="status">
@@ -400,23 +361,23 @@ export function Graphics() {
         </div>
         {total > 1 && (
           <div className="plate-nav">
-            <button
-              className="icon"
+            <Button
+              variant="secondary"
               aria-label="Previous graphics"
               disabled={!page}
               onClick={() => move(-1)}
             >
-              <ArrowLeftIcon />
-            </button>
+              <ArrowMark way="left" />
+            </Button>
             Page {page + 1} of {total}
-            <button
-              className="icon"
+            <Button
+              variant="secondary"
               aria-label="Next graphics"
               disabled={page + 1 >= total}
               onClick={() => move(1)}
             >
-              <ArrowRightIcon />
-            </button>
+              <ArrowMark way="right" />
+            </Button>
           </div>
         )}
       </section>
@@ -426,20 +387,26 @@ export function Graphics() {
           The SVG archive also includes 15 complete examples from the route, typography and exit
           chapters. The sample names are library keys. The illustrated lettering is fixed.
         </p>
-        {Object.entries(drawings)
-          .filter(([id]) => !Object.hasOwn(graphicIndex, id))
-          .map(([id, plate]) => (
-            <details key={id} className="assembled">
-              <summary>{plate[0]}</summary>
-              <Graphic plate={plate} size={720} />
-              <External href={pdf(plate[1])}>PDF sheet {plate[1]}</External>
-              <Code
-                text={
-                  "import { SignExample } from 'ttc-ui/manual'\n\n<SignExample name=\"" + id + '\" />'
-                }
-              />
-            </details>
-          ))}
+        <Accordion
+          items={Object.entries(drawings)
+            .filter(([id]) => !Object.hasOwn(graphicIndex, id))
+            .map(([id, plate]) => ({
+              label: plate[0],
+              content: (
+                <div className="assembled">
+                  <Graphic plate={plate} size={720} />
+                  <External href={pdf(plate[1])}>PDF sheet {plate[1]}</External>
+                  <Code
+                    text={
+                      "import { SignExample } from 'ttc-ui/manual'\n\n<SignExample name=\"" +
+                      id +
+                      '\" />'
+                    }
+                  />
+                </div>
+              ),
+            }))}
+        />
       </section>
       <section className="text-section">
         <h2>Reading the drawings</h2>
@@ -571,7 +538,12 @@ function MapRegister() {
         code, and the Wilson code omits a hyphen.
       </p>
       <div className="manual-filters">
-        <SearchField label="Search station, map code or direction" value={query} update={filter} />
+        <TextField
+          type="search"
+          label="Search station, map code or direction"
+          value={query}
+          onChange={(e) => filter(e.target.value)}
+        />
       </div>
       <p role="status">{rows.length} of 122 map entries</p>
       <div className="map-register" role="region" aria-label="Matching maps" tabIndex={0}>
@@ -613,23 +585,31 @@ export function Manual() {
           in several places.
         </p>
         <div className="manual-filters">
-          <select aria-label="PDF sheet" value={sheet} onChange={(e) => pick(Number(e.target.value))}>
+          <Select label="PDF sheet" value={sheet} onChange={(e) => pick(Number(e.target.value))}>
             {Array.from({ length: 244 }, (_, i) => (
               <option key={i} value={i + 1}>
                 {i + 1} · {topics.filter(([n]) => n <= i + 1).at(-1)![1]}
               </option>
             ))}
-          </select>
+          </Select>
           <External href={pdf(sheet)}>Open PDF sheet {sheet}</External>
         </div>
-        <details className="topic-list">
-          <summary>Browse all sections</summary>
-          {topics.map(([n, t]) => (
-            <External key={n} href={pdf(n)}>
-              {n} · {t}
-            </External>
-          ))}
-        </details>
+        <Accordion
+          items={[
+            {
+              label: 'Browse all sections',
+              content: (
+                <div className="topic-list">
+                  {topics.map(([n, t]) => (
+                    <External key={n} href={pdf(n)}>
+                      {n} · {t}
+                    </External>
+                  ))}
+                </div>
+              ),
+            },
+          ]}
+        />
       </section>
       <section className="manual-browser">
         <h2>Sign schedule</h2>
@@ -639,15 +619,20 @@ export function Manual() {
           from the schedule. The drawing links follow the subject.
         </p>
         <div className="manual-filters">
-          <SearchField label="Search name, code or mount" value={query} update={type} />
-          <select aria-label="Sign category" value={family} onChange={(e) => filter(e.target.value)}>
+          <TextField
+            type="search"
+            label="Search name, code or mount"
+            value={query}
+            onChange={(e) => type(e.target.value)}
+          />
+          <Select label="Sign category" value={family} onChange={(e) => filter(e.target.value)}>
             <option value="">All categories</option>
             {Object.entries(classes).map(([k, v]) => (
               <option value={k} key={k}>
                 {k} · {v}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
         <p role="status">{matches.length} of 75 signs</p>
         <div className="sign-schedule" tabIndex={0} role="region" aria-label="Matching signs">
@@ -699,10 +684,11 @@ export function Manual() {
           The final column applies to three-line copy and the small line in both mixed-size layouts. A
           dash marks an unlisted size.
         </p>
-        <label className="point-switch">
-          <input type="checkbox" checked={points} onChange={(e) => setPoints(e.target.checked)} /> Show
-          type in points
-        </label>
+        <Checkbox
+          label="Show type in points"
+          checked={points}
+          onChange={(e) => setPoints(e.target.checked)}
+        />
         <div
           className="sizes-table"
           tabIndex={0}

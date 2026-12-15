@@ -1,7 +1,7 @@
+import { ArrowMark } from '../ArrowMark'
 import { useState } from 'react'
 import { ArrowsOutIcon, BookmarkSimpleIcon } from '@phosphor-icons/react'
 import {
-  Arrow,
   DestinationDisplay,
   DirectionSign,
   LineBadge,
@@ -10,20 +10,6 @@ import {
   StationTile,
 } from '../../library'
 import { archive, covers, issue, stops, photo, stories, type Photo, type Story } from './issue'
-
-export function ArrowMark({
-  way,
-  size = 29,
-}: {
-  way: 'right' | 'left' | 'up' | 'down-right' | 'up-right'
-  size?: number
-}) {
-  return (
-    <span className="direction" aria-hidden="true">
-      <Arrow direction={way} size={size} />
-    </span>
-  )
-}
 
 export function StoryLabel({ item }: { item: Story }) {
   return (
