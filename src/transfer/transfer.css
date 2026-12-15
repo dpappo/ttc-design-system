@@ -197,8 +197,20 @@ footer a:not(.wordmark):hover,
   letter-spacing: -0.025em;
   font-size: 18px;
 }
-.story-route .ttc-route {
-  width: 67px;
+/* TTC.ca's 504 King label uses a 60 × 32 box, 22px numerals and 6px corners. */
+.story-number {
+  --route-height: 25px;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  height: var(--route-height);
+  aspect-ratio: 60 / 32;
+  border-radius: calc(var(--route-height) * 6 / 32);
+  background: var(--ttc-red);
+  color: white;
+  font-size: calc(var(--route-height) * 22 / 32);
+  letter-spacing: normal;
+  line-height: 1;
 }
 .story-route .ttc-symbol {
   width: 30px;
@@ -387,8 +399,8 @@ h2 {
   gap: 6px;
   min-height: 26px;
 }
-.story .story-route .ttc-route {
-  width: 59px;
+.story .story-number {
+  --route-height: 22px;
 }
 .story .story-route .ttc-symbol,
 .story .story-route .ttc-badge {
@@ -719,8 +731,8 @@ html:has(dialog[open]) {
   width: 19px;
   height: 19px;
 }
-.match .ttc-route {
-  width: 46px;
+.match .story-number {
+  --route-height: 18px;
 }
 .match strong {
   display: block;
@@ -917,8 +929,8 @@ html:has(dialog[open]) {
   .cover .story-route {
     height: 28px;
   }
-  .cover .story-route .ttc-route {
-    width: 57px;
+  .cover .story-number {
+    --route-height: 22px;
   }
   .cover .story-route .ttc-symbol {
     width: 26px;

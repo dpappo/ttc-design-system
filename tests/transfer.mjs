@@ -26,6 +26,23 @@ page.on('response', (r) => {
 const button = (name) => page.getByRole('button', { name, exact: true })
 const escape = () => page.keyboard.press('Escape')
 const width = (width) => page.setViewportSize({ width, height: 900 })
+async function checkRouteLabel(selector) {
+  const badge = page.locator(selector + ' .story-number').first()
+  const { ratio, offset, background } = await badge.evaluate((el) => {
+    const box = el.getBoundingClientRect()
+    const range = document.createRange()
+    range.selectNodeContents(el.lastChild)
+    const digits = range.getBoundingClientRect()
+    return {
+      ratio: box.width / box.height,
+      offset: digits.left + digits.width / 2 - (box.left + box.width / 2),
+      background: getComputedStyle(el).backgroundColor,
+    }
+  })
+  assert.ok(Math.abs(ratio - 60 / 32) < 0.01, selector + ' route proportions')
+  assert.ok(Math.abs(offset) < 1, selector + ' route alignment')
+  assert.equal(background, 'rgb(218, 37, 29)')
+}
 async function scan(section) {
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
@@ -68,6 +85,8 @@ try {
   await scan('issue')
   for (const size of [1440, 1024, 768, 390, 320]) {
     await width(size)
+    await checkRouteLabel('.cover')
+    await checkRouteLabel('.story')
     for (const title of ['Red Rocket', 'Fine print', 'Last light']) {
       assert.equal((await page.locator('h1').textContent()).trim(), title + '.')
       await fit()
@@ -89,6 +108,8 @@ try {
   await width(1440)
   await page.keyboard.press('/')
   const input = page.getByRole('searchbox')
+  await input.fill('504')
+  await checkRouteLabel('.match')
   await input.fill('trout lily')
   assert.equal(await page.locator('.match').count(), 1)
   await scan('search')
@@ -102,6 +123,10 @@ try {
   for (const url of urls) {
     await page.goto(url)
     await page.locator('.reader[data-story="' + url.split('/').pop() + '"]').waitFor()
+    if (url.endsWith('/king')) await checkRouteLabel('.reader')
+    if (url.endsWith('/bus')) {
+      assert.equal(await page.locator('.ttc-marker svg.ttc-route[viewBox="0 0 1000 375"]').count(), 3)
+    }
     await page.waitForFunction(() =>
       document.title.startsWith(document.querySelector('h1').textContent.slice(0, -1)),
     )

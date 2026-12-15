@@ -7,7 +7,6 @@ import {
   LineBadge,
   Pictogram,
   StopMarker,
-  RouteBadge,
   StationTile,
 } from '../../library'
 import { archive, covers, issue, stops, photo, stories, type Photo, type Story } from './issue'
@@ -30,7 +29,12 @@ export function StoryLabel({ item }: { item: Story }) {
   return (
     <span className="story-route">
       <Pictogram surface="light" symbol={item.mode} size={28} />
-      {item.route && <RouteBadge route={item.route} />}
+      {item.route && (
+        <span className="story-number">
+          <span className="visually-hidden">Route </span>
+          {item.route}
+        </span>
+      )}
       {item.line && <LineBadge line={item.line} size={28} />}
       <span>{item.place}</span>
     </span>

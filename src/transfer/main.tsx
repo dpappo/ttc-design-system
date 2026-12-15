@@ -208,7 +208,8 @@ function About() {
                   magazine source
                 </a>
                 . This issue uses the Station typeface by Nick Matavka and symbols from the TTC’s 2014
-                wayfinding manual.
+                wayfinding manual. The red route labels follow the proportions on the TTC’s{' '}
+                <a href="https://www.ttc.ca/routes-and-schedules/504/0">504 King page</a>.
               </p>
             ),
           },
