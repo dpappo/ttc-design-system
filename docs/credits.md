@@ -16,3 +16,7 @@ The [photo archive](https://dpappo.github.io/ttc-design-system/#photographs) con
 | [georgewall](../public/photos/georgewall.webp) | [St. George platform](https://commons.wikimedia.org/wiki/File:St._George_Subway_Station_Line_2_Platform,_December_12_2025.jpg) | Dillan Payne                          | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 
 The [TTC insignia](../public/ttc.svg) comes from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Logo_of_the_Toronto_Transit_Commission.svg). The screenshots in this directory show the components rendered by this project.
+
+## Graphic register
+
+The numbered SVG cells and 15 assembled examples are digitized from the Toronto Transit Commission’s [September 2014 Signage Manual and Standards](https://joeclark.org/design/signage/TTC/2015/TTCWayfindingStandardsManual_201409.pdf), archived by Joe Clark. The top rows of [pictograms](pictograms.png) and [arrows](arrows.png) show manual details from PDF sheets 32, 34, 42 and 43 for comparison with the library below. See [source notes](fidelity.md) for the complete cross-reference. Original artwork and third-party marks belong to their respective owners.

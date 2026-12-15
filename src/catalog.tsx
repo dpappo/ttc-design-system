@@ -35,7 +35,7 @@ import {
   IdentificationBadgeIcon,
 } from '@phosphor-icons/react'
 import type { Icon } from '@phosphor-icons/react'
-import { stations } from '../library'
+import { stations, arrowCodes, symbolCodes } from '../library'
 
 export const groups = ['Get started', 'Foundations', 'Components', 'Controls', 'Resources']
 export type Control = {
@@ -77,16 +77,7 @@ const field = (
   limit = 34,
 ): Control => ({ key, label, initial, options, limit })
 const line = field('line', 'Line', 2, [1, 2, 4, 5, 6])
-export const directions = [
-  'left',
-  'up-left',
-  'up',
-  'up-right',
-  'right',
-  'down-right',
-  'down',
-  'down-left',
-]
+export const directions = Object.keys(arrowCodes)
 const arrow = field('arrow', 'Arrow', 'left', directions)
 const accessible = field('accessible', 'Accessible', true)
 const disabled = field('disabled', 'Disabled', false)
@@ -97,11 +88,7 @@ const accessProp = [
   'Show the blue access symbol only for a verified step-free path.',
 ]
 const lineProp = ['line', '1 | 2 | 4 | 5 | 6', 'Selects a numbered circle and its colour.']
-const arrowProp = [
-  'arrow',
-  'Direction',
-  'Eight directions including diagonals. Rightward arrows trail the text.',
-]
+const arrowProp = ['arrow', 'Direction', 'A G-01 arrow. Rightward arrows trail the text.']
 const serviceProp = ['service', 'Service', 'regular, night, express or limited. Defaults to regular.']
 const disabledProp = ['disabled', 'boolean', 'Uses the native disabled state.']
 const labelProp = ['label', 'string', 'A visible, programmatically linked name.']
@@ -122,6 +109,22 @@ export const pages: Page[] = [
     PackageIcon,
     'Add the React components and their styles to your project.',
     'download kit npm install code',
+  ),
+  section(
+    'graphics',
+    'Graphic library',
+    1,
+    ShapesIcon,
+    'Browse all 600 numbered graphic entries in the September 2014 TTC manual. Select a drawing to inspect it, copy the React example or save the SVG.',
+    'icons pictograms arrows accessible transit buttons symbols directional G-04 G-01 svg',
+  ),
+  section(
+    'manual',
+    'Manual index',
+    1,
+    BooksIcon,
+    'Find a sign by its TTC code, mounting type or purpose. Check the dimensions and open the original drawing.',
+    'manual pages signs sheet schedule specification',
   ),
   section(
     'colour',
@@ -210,7 +213,7 @@ export const pages: Page[] = [
     usage:
       'Pair the circle with a destination or line name on first use. The rim separates a coloured disc from a dark fascia. The archive includes blue Line 3, which ended service in 2023.',
     access:
-      'Every disc has a spoken line number. Small green discs use a darker fill for white numerals. Orange and grey use dark numerals in this screen adaptation.',
+      'Every disc has a spoken line number. The printed colours stay fixed at all sizes. Several white numerals have limited contrast. Repeat the number and line name in high-contrast text nearby.',
     props: [
       lineProp,
       ['size', 'number', 'Diameter in CSS pixels. Defaults to 40.'],
@@ -254,18 +257,18 @@ export const pages: Page[] = [
       'Exit Signs',
       2,
       ArrowSquareRightIcon,
-      'A red exit panel separates the way to the street from transfers within the station.',
+      'Street directions and the green exit symbol occupy opposite ends of the sign.',
       'wayfinding direction street',
     ),
     api: 'ExitSign',
     fields: [
-      field('street', 'Street', 'Bloor Street West'),
-      field('detail', 'Detail', 'North side'),
-      { ...arrow, initial: 'right' },
-      accessible,
+      field('street', 'Street', 'Yonge Street'),
+      field('detail', 'Detail', ''),
+      { ...arrow, initial: 'left', options: directions.slice(0, 8) },
+      { ...accessible, initial: false },
     ],
     usage:
-      'Name the street riders will reach. Add a side of the street or landmark when exits lead to different corners. The red label is an interpretation of exit signs documented at Yonge.',
+      'Name the street riders will reach. Add a side of the street or landmark when exits lead to different corners. The default reproduces the Yonge Street example in §2.16.4. Keep a blank module between the street name and emergency exit graphics.',
     access:
       'Always retain the word Exit. This is an illustrative wayfinding component for digital mockups. Building and emergency signage require separate review.',
     props: [
@@ -274,7 +277,7 @@ export const pages: Page[] = [
       arrowProp,
       accessProp,
     ],
-    refs: ['arrows', 'clark', 'spacing'],
+    refs: ['exits', 'arrows', 'spacing'],
   },
   {
     ...section(
@@ -282,16 +285,25 @@ export const pages: Page[] = [
       'Platform Headers',
       2,
       TrainIcon,
-      'A line-coloured edge and a station name confirm where the rider has arrived.',
+      'Station identification from the Jane example in §2.13.4.',
       'station sign header',
     ),
     api: 'PlatformHeader',
-    fields: [field('name', 'Station name', 'Bathurst'), line],
+    fields: [
+      field('name', 'Station name', 'Jane'),
+      line,
+      accessible,
+      field('bus', 'Bus connection', true),
+    ],
     usage:
-      'Use at a single-line platform. Keep the station name dominant and the badge at the end. For interchanges, give each route its own direction panel.',
-    access:
-      'Retain the line number beside the continuous colour strip. Keep instructions in mixed case outside the header.',
-    props: [['name', 'string', 'Station name. Displayed in capitals.'], lineProp],
+      'The component retains its original API name. This identification panel places the TTC mark first and groups the access, line and bus symbols at the far edge.',
+    access: 'Only show verified connections. Keep instructions in mixed case outside the header.',
+    props: [
+      ['name', 'string', 'Station name. Displayed in capitals.'],
+      lineProp,
+      accessProp,
+      ['bus', 'boolean', 'Show a bus connection.'],
+    ],
     refs: ['modules', 'cross', 'clark'],
   },
   {
@@ -306,11 +318,11 @@ export const pages: Page[] = [
     api: 'RouteBadge',
     fields: [field('route', 'Route', '504A', undefined, 6), service],
     usage:
-      'Keep a branch letter attached to its number. The treatments interpret the 2014 pole modules. The moon identifies night service and an asterisk signals a service restriction.',
+      'Keep a branch letter attached to its number. The field, moon and asterisk follow G-08-A001 through A004. The moon identifies night service and an asterisk signals a service restriction.',
     access:
       'The accessible name includes the service class. Add a visible service name or restriction to the full route listing.',
     props: [['route', 'string', 'Preserve the full number and branch letter.'], serviceProp],
-    refs: ['poles', 'travel'],
+    refs: ['poles', 'poleDrawing', 'travel'],
   },
   {
     ...section(
@@ -328,7 +340,7 @@ export const pages: Page[] = [
       accessible,
     ],
     usage:
-      'Read down the pole from the vehicle type to the service choices, then the stop code. Real poles span different generations. This example draws on the 2014 module shapes.',
+      'Read down the pole from the vehicle type to the service choices, then the stop code. Real poles span different generations. The red bands, 120 mm route plates, corner access mark and Next Vehicle panel follow the C-14 drawing. The stack shortens with the route count. The stop ID is a sample.',
     access:
       'Stop codes are strings so leading zeroes survive. Show accessibility only after checking the boarding location.',
     props: [
@@ -337,7 +349,7 @@ export const pages: Page[] = [
       ['stop', 'string', 'Stop identifier printed below the routes.'],
       accessProp,
     ],
-    refs: ['poles', 'travel'],
+    refs: ['poles', 'poleDrawing', 'travel'],
   },
   {
     ...section(
@@ -411,7 +423,7 @@ export const pages: Page[] = [
       ['stops', 'Stop[]', 'Ordered names and optional transfer line numbers.'],
       ['active', 'number', 'Zero-based index of the current stop.'],
     ],
-    refs: ['map', 'lineCodes'],
+    refs: ['map', 'lineCodes', 'routesWeb'],
   },
   {
     ...section(
@@ -439,7 +451,7 @@ export const pages: Page[] = [
         'Pass route, destination and minutes. Zero means due. Null means unavailable.',
       ],
     ],
-    refs: ['modules', 'map'],
+    refs: ['routesWeb', 'map'],
   },
   {
     ...section(
@@ -455,14 +467,14 @@ export const pages: Page[] = [
     usage:
       'Lead with the affected service and the problem. Follow with the affected segment and an alternative. All notices shown here are sample messages.',
     access:
-      'Use words and a symbol with the coloured rule. Reserve live announcements for new information that warrants interruption.',
+      'Write the severity in the heading. The line code identifies the affected service. Reserve live announcements for new information that warrants interruption.',
     props: [
       ['line', 'Line', 'Optional affected service.'],
       ['level', 'notice | delay | closure', 'Sets the icon and rule.'],
       ['title', 'string', 'Short description of the change.'],
       ['children', 'ReactNode', 'Impact and next action.'],
     ],
-    refs: ['access', 'map'],
+    refs: ['alertsWeb', 'map', 'access'],
   },
   {
     ...section(
@@ -470,15 +482,15 @@ export const pages: Page[] = [
       'Arrows',
       2,
       ArrowsOutCardinalIcon,
-      'Eight orientations for turns, stairs and straight paths.',
+      'All 33 G-01 plates, including U-turns, compound turns and boxed arrows.',
     ),
     api: 'Arrow',
     fields: [{ ...arrow, key: 'direction' }, field('size', 'Size', 88, [24, 48, 64, 88])],
     usage:
-      'Align an arrow with the first line it governs. Use a single arrow when several destinations share a direction. The Phosphor glyph is a screen substitute for the manual’s grid drawing.',
+      'Align an arrow with the first line it governs. Use a single arrow when several destinations share a direction. Compound turns follow their drawn path. The eight boxed arrows have a separate outline for light backgrounds.',
     access: 'The glyph includes a direction label. Use visible text for the place it leads to.',
     props: [
-      ['direction', 'Direction', 'Eight directions including diagonals.'],
+      ['direction', 'Direction', 'One of the 33 G-01 arrow names.'],
       ['size', 'number | string', 'Width and height. Defaults to 1em.'],
     ],
     refs: ['arrows'],
@@ -493,18 +505,24 @@ export const pages: Page[] = [
     ),
     api: 'Pictogram',
     fields: [
-      field('symbol', 'Symbol', 'accessible', ['accessible', 'elevator', 'subway', 'streetcar', 'bus']),
+      field('symbol', 'Symbol', 'accessible', Object.keys(symbolCodes)),
+      field('surface', 'Background', 'dark', ['dark', 'light']),
       field('size', 'Size', 88, [24, 48, 64, 88]),
     ],
     usage:
-      'Use one symbol for one concept. Place the label beside the symbol and keep its square silhouette clear. These Phosphor illustrations are screen substitutes.',
+      'Use one symbol for one concept. Place the label beside the symbol and keep its square silhouette clear. The dark and light variants follow separate G-04 drawings. Compare A001 with A101 for the extra dark rim.',
     access:
       'Each symbol is named for assistive technology. The blue accessibility field always includes a distinct glyph.',
     props: [
-      ['symbol', 'SymbolName', 'One of five transit symbols.'],
+      [
+        'symbol',
+        'SymbolName',
+        'One of 14 common paired symbols. For the complete set use ManualGraphic.',
+      ],
+      ['surface', 'dark | light', 'Select the drawing for the surrounding surface.'],
       ['size', 'number | string', 'Width and height. Defaults to 1em.'],
     ],
-    refs: ['modules', 'cross'],
+    refs: ['symbols', 'general', 'modules'],
   },
   {
     ...section(
@@ -530,7 +548,7 @@ export const pages: Page[] = [
       disabledProp,
       ['…props', 'ButtonHTMLAttributes', 'Default type is button. Pass submit explicitly for a form.'],
     ],
-    refs: ['access'],
+    refs: ['web', 'access'],
   },
   {
     ...section(
@@ -553,7 +571,7 @@ export const pages: Page[] = [
       disabledProp,
       ['…props', 'InputHTMLAttributes', 'Native input attributes.'],
     ],
-    refs: ['access'],
+    refs: ['web', 'access'],
   },
   {
     ...section(
@@ -576,7 +594,7 @@ export const pages: Page[] = [
       disabledProp,
       ['…props', 'TextareaHTMLAttributes', 'Native multiline input attributes.'],
     ],
-    refs: ['access'],
+    refs: ['web', 'access'],
   },
   {
     ...section(
@@ -600,7 +618,7 @@ export const pages: Page[] = [
       ['onChange', '(value: string) => void', 'Receives the selected value.'],
       disabledProp,
     ],
-    refs: ['access'],
+    refs: ['web', 'access'],
   },
   {
     ...section('select', 'Select', 3, CaretCircleDownIcon, 'Choose one option from a known list.'),
@@ -617,7 +635,7 @@ export const pages: Page[] = [
       disabledProp,
       ['…props', 'SelectHTMLAttributes', 'Native select attributes.'],
     ],
-    refs: ['access'],
+    refs: ['web', 'access'],
   },
   ...(['Checkbox', 'Switch'] as const).map((api, i) => ({
     ...section(
@@ -632,7 +650,7 @@ export const pages: Page[] = [
     api,
     fields: [field('label', 'Label', i ? 'Service notifications' : 'Accessible stops only'), disabled],
     usage: i
-      ? 'Keep the label stable across both states. Use for settings that take effect immediately.'
+      ? 'TTC.ca uses a checked square for binary stop filters. The switch keeps that visual treatment and applies a preference immediately. The sliders in the preview toolbar belong to the documentation.'
       : 'Use a positive label. Keep unrelated selections independent and group related choices under a legend.',
     access:
       'Click anywhere on the label or press Space on the focused input. The checked state is exposed programmatically.',
@@ -641,7 +659,7 @@ export const pages: Page[] = [
       disabledProp,
       ['…props', 'InputHTMLAttributes', 'Pass checked and onChange, or defaultChecked.'],
     ],
-    refs: ['access'],
+    refs: ['web', 'access'],
   })),
   {
     ...section(
@@ -654,7 +672,7 @@ export const pages: Page[] = [
     api: 'Tabs',
     fields: [field('defaultIndex', 'Initial tab', 0, [0, 1, 2])],
     usage:
-      'Give each tab a concise and unique name. Keep related information in the same position in every panel.',
+      'The red selected tab and grey neighbours follow TTC.ca Service Alerts. Give each tab a concise and unique name. Keep related information in the same position in every panel.',
     access:
       'Use Left and Right arrows to move through tabs. Home and End move to the first and last tabs. Tab moves into the selected panel.',
     props: [
@@ -662,7 +680,7 @@ export const pages: Page[] = [
       panels,
       ['defaultIndex', 'number', 'Initial zero-based active tab.'],
     ],
-    refs: ['access'],
+    refs: ['alertsWeb', 'access'],
   },
   {
     ...section(
@@ -679,7 +697,7 @@ export const pages: Page[] = [
     access:
       'Each summary is a native disclosure. Enter and Space toggle it. Several panels can stay open for comparison.',
     props: [panels],
-    refs: ['access'],
+    refs: ['web', 'access'],
   },
   {
     ...section(
@@ -692,7 +710,7 @@ export const pages: Page[] = [
     api: 'Dialog',
     fields: [field('title', 'Title', 'Station details')],
     usage:
-      'Give the dialog a visible heading and a clear way back. Keep the task brief and return to the original control after closing.',
+      'The red heading and white close control come from the TTC.ca search overlay. The native dialog adds focus management. Keep the task brief and return to the original control after closing.',
     access:
       'Uses a native modal dialog. Escape dismisses the example and focus returns to the trigger. Use the onClose handler to update your state.',
     props: [
@@ -702,7 +720,7 @@ export const pages: Page[] = [
       ['children', 'ReactNode', 'Dialog body and actions.'],
       ['className', 'string', 'Optional outer dialog class.'],
     ],
-    refs: ['access'],
+    refs: ['web', 'access'],
   },
   section(
     'photographs',
@@ -730,5 +748,5 @@ export const pages: Page[] = [
   ),
 ]
 export const getPage = (id: string) =>
-  pages.find((p) => p.slug === id) ?? pages.find((p) => p.slug === 'station-tiles')!
+  pages.find((p) => p.slug === id.split('/')[0]) ?? pages.find((p) => p.slug === 'station-tiles')!
 export const ordered = groups.flatMap((_, i) => pages.filter((page) => page.group === i))

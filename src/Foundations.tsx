@@ -1,4 +1,5 @@
-import { asset } from './assets'
+import { Graphic } from '../library/Graphic'
+import { core } from '../library/coreData'
 import { useState } from 'react'
 import { ArrowsLeftRightIcon, CheckIcon, CopyIcon } from '@phosphor-icons/react'
 import {
@@ -7,6 +8,8 @@ import {
   spacing,
   Pictogram,
   pictograms,
+  arrowCodes,
+  symbolCodes,
   type SymbolName,
   Arrow,
   type Direction,
@@ -141,8 +144,8 @@ export function Colours() {
       <section>
         <h2>Signage palette</h2>
         <p>
-          Choose a swatch to copy its hex value. Red identifies the operator, exits and surface service.
-          The warmer black comes from the signage specifications.
+          Choose a swatch to copy its hex value. Red identifies the operator, regulatory elements and
+          surface service. The warmer black comes from the signage specifications.
         </p>
         <Swatches colours={palette} />
       </section>
@@ -211,15 +214,16 @@ export function Typography() {
         <h3>Station names</h3>
         <p>
           Look at the circular O, pointed A and long diagonal leg of the R. The 2014 manual names
-          Bloor-Yonge for station identification. This library uses Nick Matavka’s open-licensed Station,
-          an independent interpretation. Its alphabet is capitals only. Numbers, punctuation and missing
-          glyphs fall back to the system font.
+          Bloor-Yonge for station identification. If Bloor-Yonge is unavailable, the kit uses Nick
+          Matavka’s open-licensed Station, an independent interpretation. Its alphabet is capitals only.
+          Numbers, punctuation and missing glyphs fall back to the system font.
         </p>
         <h3>Directions and reading text</h3>
         <p>
           The manual specifies Swiss 721 for wayfinding. Metrolinx describes a later shift to
           ClearviewADA on the Eglinton Crosstown while retaining heritage capitals on walls. This kit
-          uses Helvetica Neue, Helvetica and Arial in that order for mixed case.
+          uses a local Swiss 721 when available, then Helvetica Neue, Helvetica and Arial. Web forms use
+          Verdana or Tahoma as on TTC.ca.
         </p>
       </section>
       <section>
@@ -265,18 +269,23 @@ export function Iconography() {
     <>
       <section>
         <h2>Transit symbols</h2>
+        <p>
+          <a href="#graphics/G-04">View all 397 pictograms</a> ·{' '}
+          <a href="#graphics/G-01">View all 33 arrows</a>
+        </p>
         <div className="glyphs">
           {Object.keys(pictograms).map((k) => (
-            <div key={k}>
+            <a href={'#graphics/G-04-' + symbolCodes[k as SymbolName][0]} key={k}>
               <Pictogram symbol={k as SymbolName} size={68} />
-              {k}
-            </div>
+              {k.replaceAll('-', ' ')}
+            </a>
           ))}
         </div>
         <p>
-          The TTC manual pairs familiar silhouettes with high-contrast squares. This library uses
-          Phosphor equivalents. Blue squares carry access information. Always label the destination or
-          facility in adjacent text.
+          The solid head, open wheel and footrest follow G-04-A001. The elevator in A002 includes both a
+          standing passenger and a seated passenger. Each symbol has a separate drawing for light
+          backgrounds. <a href="#graphics/G-04-A">Inspect the access plates</a> or{' '}
+          <a href="#graphics">browse all 600 entries</a>.
         </p>
         <Code text={'<Pictogram symbol="accessible" size={48} />'} />
       </section>
@@ -284,10 +293,10 @@ export function Iconography() {
         <h2>Direction</h2>
         <div className="glyphs arrows">
           {directions.map((d) => (
-            <div key={d}>
-              <Arrow direction={d as Direction} size={50} />
-              {d}
-            </div>
+            <a href={'#graphics/G-01-A' + arrowCodes[d as Direction]} key={d}>
+              <Arrow direction={d as Direction} size={58} />
+              {d.replaceAll('-', ' ')}
+            </a>
           ))}
         </div>
         <p>
@@ -300,14 +309,14 @@ export function Iconography() {
       <section>
         <h2>Interface icons</h2>
         <p>
-          Use regular strokes at 18–20 px for navigation and a solid or bold silhouette for transit
+          Phosphor supplies interface actions in this guide. Use the G-01 and G-04 plates for transit
           information. Hide decorative icons beside a visible label. Give icon-only actions an accessible
           name and at least a 32 px hit area.
         </p>
       </section>
       <section>
         <h2>References</h2>
-        <References ids={['arrows', 'modules', 'cross', 'icons']} />
+        <References ids={['symbols', 'general', 'arrows', 'modules', 'cross', 'icons']} />
       </section>
     </>
   )
@@ -334,6 +343,9 @@ export function Layout() {
       </section>
       <section>
         <h2>Interface spacing</h2>
+        <p>
+          See the <a href="#manual">manual index</a> for the physical size table and sign schedule.
+        </p>
         <p>
           Start with 4 px for screens. This scale is a digital convention, independent of fabrication
           dimensions.
@@ -382,9 +394,9 @@ export function Accessibility() {
         </p>
         <Contrast />
         <p>
-          White on the historical green falls below the normal text target. The kit darkens green on
-          badges smaller than 36 px. Keep the badge legible at its final rendered size, including inside
-          scaled illustrations.
+          The white numerals on green, orange and grey can fall below text contrast targets. The drawings
+          retain the specified colours at every size. Repeat the line number and destination in
+          high-contrast text nearby.
         </p>
       </section>
       <section>
@@ -419,9 +431,9 @@ export function Identity() {
     <>
       <section>
         <div className="logo-board">
-          {[1, 2].map((n) => (
+          {['G-03-A003', 'G-03-A002'].map((n) => (
             <div key={n}>
-              <img src={asset('ttc.svg')} alt="Toronto Transit Commission" />
+              <Graphic plate={core[n]} size="100%" label="Toronto Transit Commission" />
             </div>
           ))}
         </div>
@@ -439,9 +451,9 @@ export function Identity() {
         </p>
         <h3>Use and attribution</h3>
         <p>
-          The insignia appears here to identify the subject of an independent study. It is excluded from
-          the React package. The kit grants no rights to represent your product as an official TTC
-          service.
+          The insignia appears here to identify the subject of an independent study. The{' '}
+          <a href="#graphics/G-03-A">G-03-A plates</a> include the logo signatures and reverse versions.
+          The kit grants no rights to represent your product as an official TTC service.
         </p>
       </section>
       <section>

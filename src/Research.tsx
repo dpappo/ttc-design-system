@@ -23,6 +23,41 @@ const records: Record<string, string[]> = {
     'TTC, 2014, printed pages 23–26. Swiss 721, Bloor-Yonge and colour specifications.',
     manual + '#page=20',
   ],
+  symbols: [
+    'Accessibility pictograms · §2.10.3',
+    'G-04-A001 to A010 and A101 to A107, including the wheelchair, lift and ramp.',
+    manual + '#page=42',
+  ],
+  general: [
+    'General pictograms · §2.10.4',
+    'G-04-B009 through B011 show the distinct subway, bus and streetcar fronts. See sheet 45 for the outlined variants.',
+    manual + '#page=43',
+  ],
+  poleDrawing: [
+    'Kydex stop pole · C-14',
+    'The red reflective bands, insignia and route panel on printed page 265.',
+    manual + '#page=222',
+  ],
+  exits: [
+    'Exit layout · §2.16.4',
+    'Yonge Street and Woodbine Avenue examples. The wayfinding arrow and emergency exit panels are separate.',
+    manual + '#page=67',
+  ],
+  web: [
+    'TTC.ca · Website controls',
+    'Public site styles for buttons, Sitecore form fields and disclosures. The native browser supplies control behaviour.',
+    'https://www.ttc.ca/customer-service/contact-us',
+  ],
+  alertsWeb: [
+    'TTC.ca · Service alerts',
+    'The service tabs, adjacent line identifier, information column and divider.',
+    'https://www.ttc.ca/service-alerts',
+  ],
+  routesWeb: [
+    'TTC.ca · Routes and schedules',
+    'Station, stop and route search and passenger information.',
+    'https://www.ttc.ca/routes-and-schedules',
+  ],
   lineCodes: [
     'Line codes · 2.8',
     'TTC, 2014, printed pages 37–38. Circle geometry and the white rim on dark signs.',
@@ -125,7 +160,7 @@ const records: Record<string, string[]> = {
   ],
   icons: [
     'Phosphor Icons',
-    'MIT-licensed UI icons and screen substitutes for sign symbols.',
+    'MIT-licensed interface icons for the guide and controls.',
     'https://phosphoricons.com/',
   ],
   inspiration: [

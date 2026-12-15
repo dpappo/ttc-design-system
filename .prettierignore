@@ -5,3 +5,7 @@ node_modules/
 library/tokens.css
 public/
 package-lock.json
+library/graphicData.ts
+library/coreData.ts
+library/exampleData.ts
+src/graphicIndex.ts

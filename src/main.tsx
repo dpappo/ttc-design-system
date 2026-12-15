@@ -1,3 +1,4 @@
+import { graphicIndex } from './graphicIndex'
 import { asset } from './assets'
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -14,6 +15,7 @@ import {
   XIcon,
   CommandIcon,
   BookOpenIcon,
+  ShapesIcon,
 } from '@phosphor-icons/react'
 import { Dialog } from '../library'
 import { pages, ordered, groups, getPage, type Page } from './catalog'
@@ -75,12 +77,26 @@ function Search({ close }: { close: () => void }) {
     const frame = requestAnimationFrame(() => field.current?.focus())
     return () => cancelAnimationFrame(frame)
   }, [])
-  const hits = ordered.filter((p) =>
+  const clean = query.trim().toUpperCase()
+  const hits: Pick<Page, 'title' | 'slug' | 'group' | 'icon'>[] = ordered.filter((p) =>
     [p.title, p.api, p.tags, p.intro, groups[p.group]]
       .join(' ')
       .toLowerCase()
       .includes(query.trim().toLowerCase()),
   )
+  if (clean.length >= 2) {
+    const symbols = Object.entries(graphicIndex)
+      .filter(([code, title]) => (code + ' ' + title).toUpperCase().includes(clean))
+      .slice(0, 24)
+      .map(([code, title]) => ({
+        title: code + ' · ' + title,
+        slug: 'graphics/' + code,
+        group: 1,
+        icon: ShapesIcon,
+      }))
+    if (clean.startsWith('G-')) hits.unshift(...symbols)
+    else hits.push(...symbols)
+  }
   useEffect(() => {
     selected.current?.scrollIntoView({ block: 'nearest' })
   }, [active, query])
@@ -275,6 +291,7 @@ function App() {
               <Download name="ttc-design-system.zip">Full kit and offline guide · .zip</Download>
             )}
             <Download>React library · .tgz</Download>
+            <Download name="ttc-graphics.zip">600 SVG graphics · .zip</Download>
             <Download name="tokens.css">CSS variables · .css</Download>
             <Download name="tokens.json">Design tokens · .json</Download>
             <a href="#installation" onClick={close}>

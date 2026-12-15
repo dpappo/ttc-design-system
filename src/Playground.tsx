@@ -91,7 +91,18 @@ export function Playground({ page }: { page: Page }) {
       wrap.current.scrollIntoView({ block: 'start' })
   }
   const stage = (
-    <div key={resetCounter} className={'stage ' + page.slug + (values.ring ? ' dark-stage' : '')}>
+    <div
+      key={resetCounter}
+      className={
+        'stage ' +
+        page.slug +
+        (values.ring
+          ? ' dark-stage'
+          : values.surface === 'light' || String(values.direction).startsWith('boxed-')
+            ? ' light-stage'
+            : '')
+      }
+    >
       <div className="sample">{view}</div>
     </div>
   )
@@ -257,6 +268,16 @@ export function Playground({ page }: { page: Page }) {
       )}
       <section className="text-section">
         <h2>Usage</h2>
+        {page.api === 'Pictogram' && (
+          <p>
+            <a href="#graphics/G-04">Browse all 397 pictograms and variants</a>
+          </p>
+        )}
+        {page.api === 'Arrow' && (
+          <p>
+            <a href="#graphics/G-01">Compare all 33 arrow drawings</a>
+          </p>
+        )}
         <p>{page.usage}</p>
         {isTile && (
           <p>

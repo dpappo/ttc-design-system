@@ -87,7 +87,7 @@ article section .codebox {
   border: 1px solid #74747450;
 }
 .swatch span::first-letter,
-.glyphs div::first-letter {
+.glyphs a::first-letter {
   text-transform: uppercase;
 }
 .swatch span {
@@ -144,7 +144,7 @@ article section .codebox {
   display: grid;
   place-items: center;
   text-align: center;
-  background: #191919;
+  background: var(--ttc-black);
   color: white;
   font: 400 70px/1.14 var(--ttc-font-station);
   text-transform: uppercase;
@@ -205,7 +205,7 @@ article section .codebox {
   background: var(--red);
 }
 .glyphs {
-  background: #191919;
+  background: var(--ttc-black);
   color: white;
   padding: 40px 20px;
 }
@@ -213,7 +213,7 @@ article section .codebox {
   grid-template-columns: repeat(4, 1fr);
   row-gap: 36px;
 }
-.glyphs div {
+.glyphs a {
   display: grid;
   justify-items: center;
   gap: 12px;
@@ -232,13 +232,15 @@ article section .codebox {
   border: 1px solid var(--rule);
 }
 .logo-board div {
-  padding: 20% 15%;
+  padding: 0 10%;
   background: white;
 }
 .logo-board div + div {
-  background: #191919;
+  background: var(--ttc-black);
 }
-.logo-board img {
+.logo-board svg {
+  display: block;
+  height: auto;
   width: 100%;
 }
 .text-section .references {
@@ -300,4 +302,31 @@ article section .codebox {
   .swatch i {
     width: 100%;
   }
+}
+
+.glyphs {
+  row-gap: 34px;
+}
+.glyphs a {
+  text-align: center;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.swatch span {
+  overflow-wrap: anywhere;
+}
+
+.glyphs a {
+  color: white;
+  text-decoration: none;
+  align-content: start;
+}
+.glyphs a:hover {
+  text-decoration: underline;
+}
+.glyphs a:focus-visible {
+  outline-color: white;
+}
+.glyphs {
+  margin-top: 18px;
 }

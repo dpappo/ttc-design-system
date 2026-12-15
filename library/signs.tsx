@@ -1,125 +1,79 @@
 import type { CSSProperties, ReactNode } from 'react'
-import {
-  ArrowRightIcon,
-  BusIcon,
-  TramIcon,
-  WheelchairIcon,
-  MoonIcon,
-  ElevatorIcon,
-  TrainIcon,
-  WarningIcon,
-  InfoIcon,
-} from '@phosphor-icons/react'
 import { lines, type Line } from './tokens.js'
-
-export function LineBadge({
-  line,
-  size = 40,
-  ring = false,
-}: {
-  line: Line
-  size?: number
-  ring?: boolean
-}) {
-  const item = lines[line]
-  // Large digits follow the historical palette. Small white-on-green digits need a darker field.
-  const bg = line === 2 && size < 36 ? '#007C35' : item.colour
-  return (
-    <span
-      role="img"
-      aria-label={'Line ' + line}
-      data-ring={ring}
-      className="ttc-badge"
-      style={{ '--disc': size + 'px', backgroundColor: bg, color: item.ink } as CSSProperties}
-    >
-      {line}
-    </span>
-  )
-}
+import { Arrow, arrowCodes, LineBadge, Pictogram, type Direction } from './symbols.js'
+import { core } from './coreData.js'
+import { Graphic, Paths } from './Graphic.js'
 
 export type Service = 'regular' | 'express' | 'night' | 'limited'
+const routes = { regular: '001', limited: '002', night: '003', express: '004' }
 export function RouteBadge({ route, service = 'regular' }: { route: string; service?: Service }) {
+  const layers = core['G-08-A' + routes[service]][4]
+  const marked = service === 'limited' || service === 'night'
+  const width = marked ? 540 : 790
   return (
-    <span
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 1000 375"
       className="ttc-route"
       data-service={service}
       role="img"
       aria-label={service + ' service, route ' + route}
     >
-      {route}
-      {service === 'night' && <MoonIcon aria-hidden weight="fill" />}
-      {service === 'limited' && '*'}
-    </span>
-  )
-}
-
-export type Direction =
-  'left' | 'up-left' | 'up' | 'up-right' | 'right' | 'down-right' | 'down' | 'down-left'
-const angle: Record<Direction, number> = {
-  left: 180,
-  'up-left': 225,
-  up: 270,
-  'up-right': 315,
-  right: 0,
-  'down-right': 45,
-  down: 90,
-  'down-left': 135,
-}
-export function Arrow({ direction, size = '1em' }: { direction: Direction; size?: string | number }) {
-  return (
-    <ArrowRightIcon
-      weight="bold"
-      role="img"
-      aria-label={'Arrow pointing ' + direction}
-      size={size}
-      style={{ transform: 'rotate(' + angle[direction] + 'deg)' }}
-    />
-  )
-}
-export const pictograms = {
-  bus: BusIcon,
-  streetcar: TramIcon,
-  subway: TrainIcon,
-  accessible: WheelchairIcon,
-  elevator: ElevatorIcon,
-}
-export type SymbolName = keyof typeof pictograms
-export function Pictogram({ symbol, size = '1em' }: { symbol: SymbolName; size?: string | number }) {
-  const Icon = pictograms[symbol]
-  return (
-    <span
-      className="ttc-symbol"
-      role="img"
-      aria-label={symbol}
-      data-symbol={symbol}
-      style={{ fontSize: size }}
-    >
-      <Icon aria-hidden weight={symbol === 'accessible' ? 'bold' : 'fill'} size="0.86em" />
-    </span>
+      <Paths layers={layers.filter((_, i) => i !== (service === 'regular' ? 1 : 2))} />
+      <text
+        x="110"
+        y="301"
+        fill={service === 'limited' ? 'var(--ttc-black)' : 'white'}
+        fontWeight="bold"
+        fontSize="320"
+        textLength={route.length * 184 > width ? width : undefined}
+        lengthAdjust="spacingAndGlyphs"
+      >
+        {route}
+      </text>
+    </svg>
   )
 }
 
 function Sign({
   arrow,
   marks,
+  exit,
   title,
   detail,
 }: {
   arrow: Direction
   marks: ReactNode
+  exit?: boolean
   title: string
   detail?: string
 }) {
-  const end = arrow.includes('right')
+  const end = arrow.endsWith('right') || arrow.startsWith('right-')
+  const arrowNumber = Number(arrowCodes[arrow]) % 100
+  const exitArrow = arrowNumber <= 8 ? arrowNumber : end ? 7 : 6
+  const width = Math.max(title.length, (detail?.length || 0) * (exit ? 1 : 0.7))
+  // Reserve a full spacer between the two exit messages (§2.16.4).
+  const units = (exit ? 4 + (marks ? 1 : 0) : 3) + width * (detail ? 0.24 : 0.35)
   return (
     <div className="ttc-sign-wrap">
-      <div className="ttc-sign" data-end={end}>
-        <Arrow direction={arrow} size="1.24em" />
+      <div
+        className="ttc-sign"
+        data-end={end}
+        data-exit={!!exit}
+        style={{ '--module': Math.min(14.286, 100 / units) + 'cqw' } as CSSProperties}
+      >
+        <Arrow direction={arrow} />
         <span className="ttc-marks">{marks}</span>
         <div className="ttc-message">
-          {title}
+          <span>{title}</span>
           {detail && <span>{detail}</span>}
         </div>
+        {exit && (
+          <span className="ttc-egress" aria-hidden="true">
+            <Graphic plate={core['G-09-A00' + (end ? '2' : '1')]} size="1em" label="" />
+            <Graphic plate={core['G-09-A0' + (exitArrow + 9)]} size="1em" label="" />
+          </span>
+        )}
       </div>
     </div>
   )
@@ -165,24 +119,44 @@ export function ExitSign({
   return (
     <Sign
       arrow={arrow}
-      title={street}
-      detail={detail}
-      marks={
-        <>
-          <span className="ttc-exit">Exit</span>
-          {accessible && <Pictogram symbol="accessible" />}
-        </>
-      }
+      exit
+      title="Exit to"
+      detail={[street, detail].filter(Boolean).join(', ')}
+      marks={accessible && <Pictogram symbol="accessible" />}
     />
   )
 }
 
-export function PlatformHeader({ name, line }: { name: string; line: Line }) {
+// The public API retains the original name. The layout follows the JANE station ID in §2.13.4.
+export function PlatformHeader({
+  name,
+  line,
+  accessible = false,
+  bus = false,
+}: {
+  name: string
+  line: Line
+  accessible?: boolean
+  bus?: boolean
+}) {
   return (
     <div className="ttc-sign-wrap">
-      <div className="ttc-header" style={{ borderTopColor: lines[line].colour }}>
+      <div
+        className="ttc-header"
+        style={
+          {
+            '--module':
+              Math.min(14.286, 100 / (2 + Number(accessible) + Number(bus) + name.length * 0.5)) + 'cqw',
+          } as CSSProperties
+        }
+      >
+        <Graphic plate={core['G-03-A002']} label="TTC" size="1em" background={false} />
         <strong>{name}</strong>
-        <LineBadge line={line} ring />
+        <span className="ttc-marks">
+          {accessible && <Pictogram symbol="accessible" />}
+          <LineBadge line={line} ring />
+          {bus && <Pictogram symbol="bus" />}
+        </span>
       </div>
     </div>
   )
@@ -200,14 +174,23 @@ export function StopMarker({
 }) {
   return (
     <div className="ttc-marker">
+      <div className="ttc-band-top">
+        <Graphic plate={core['G-03-A002']} background={false} label="TTC" size="100%" />
+      </div>
       <div>
-        <Pictogram symbol={mode} />
-        {accessible && <Pictogram symbol="accessible" />}
+        <Pictogram symbol={mode} surface="light" />
+        {accessible && <Pictogram symbol="accessible" surface="light" />}
       </div>
       {routes.map(({ route, service }) => (
         <RouteBadge route={route} service={service} key={route} />
       ))}
-      <small>Stop {stop}</small>
+      <div className="ttc-stop-id">
+        <b>Next Vehicle</b>
+        <small>Text this stop number</small>
+        <strong>{stop}</strong>
+        <small>To this number</small>
+        <b>898882</b>
+      </div>
     </div>
   )
 }
@@ -267,15 +250,13 @@ export function ServiceAlert({
   title: string
   children: ReactNode
 }) {
-  const Icon = level === 'notice' ? InfoIcon : WarningIcon
   return (
     <div className="ttc-alert" data-level={level}>
+      {line && <LineBadge line={line} size={40} />}
       <div>
-        <Icon size={24} weight="fill" aria-hidden />
-        {line && <LineBadge line={line} size={26} />}
         <strong>{title}</strong>
+        {children}
       </div>
-      <div>{children}</div>
     </div>
   )
 }

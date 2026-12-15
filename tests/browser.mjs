@@ -140,6 +140,51 @@ try {
   await page.locator('[role=tab]').first().focus()
   await page.keyboard.press('ArrowRight')
   assert.equal(await page.locator('[role=tab][aria-selected=true]').textContent(), 'Streetcar')
+  await jump('manual')
+  assert.equal(await page.locator('.sign-schedule>div').count(), 75)
+  await page.getByLabel('Search name, code or mount').fill('C-14')
+  assert.equal(await page.locator('.sign-schedule>div').count(), 1)
+  assert.match(await page.locator('.sign-schedule a').getAttribute('href'), /#page=222$/)
+  await jump('graphics')
+  await check('.plate-inspector svg')
+  await page.locator('[aria-label="Graphic family"]').selectOption('G-04')
+  assert.match(await page.locator('.plate-count').innerText(), /397/)
+  await page.getByLabel('Search by name or code').fill('G-04-D128')
+  assert.equal(await page.locator('.plate-grid a').count(), 2)
+  await click('[href="#graphics/G-04-D128-platform"]')
+  await page.getByRole('heading', { name: 'Restricted Platform Width' }).waitFor()
+  await page.keyboard.press('Control+k')
+  await page.locator('.search-panel input').fill('G-04-A001')
+  await page.locator('.search-panel input').press('Enter')
+  await page.getByRole('heading', { name: 'Wheelchair accessible' }).waitFor()
+  await page.locator('.plate-tools select').selectOption('24')
+  await page.getByLabel('PDF colours').check()
+  assert.equal(await page.locator('.plate-inspector path').nth(1).getAttribute('fill'), '#009bdf')
+  await page.getByLabel('PDF colours').uncheck()
+  await page.getByLabel('Panel', { exact: true }).uncheck()
+  assert.equal(await page.locator('.plate-inspector svg rect').count(), 0)
+  const [svgFile] = await Promise.all([
+    page.waitForEvent('download'),
+    click('.plate-inspector .download'),
+  ])
+  const xml = await (await import('node:fs/promises')).readFile(await svgFile.path(), 'utf8')
+  assert.equal(svgFile.suggestedFilename(), 'G-04-A001.svg')
+  assert.equal(
+    await page.evaluate(
+      (svg) =>
+        new DOMParser().parseFromString(svg, 'image/svg+xml').querySelectorAll('svg[width="24"] path')
+          .length,
+      xml,
+    ),
+    3,
+  )
+  await page.locator('[aria-label="Graphic family"]').selectOption('G-01')
+  await page.getByLabel('Search by name or code').clear()
+  await click('[aria-label="Next graphics"]')
+  assert.equal(await page.locator('.plate-grid a').count(), 3)
+  assert.equal(await page.locator('.assembled').count(), 15)
+  await page.locator('.assembled summary').first().click()
+  await check('.assembled[open]>svg')
   console.log('Interactive checks complete')
   if (axeResults.size) console.log(Array.from(axeResults).slice(-15))
   assert.deepEqual(errors, [])

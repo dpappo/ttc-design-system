@@ -37,6 +37,11 @@ try {
     await img.scrollIntoViewIfNeeded()
     await img.evaluate((img) => img.decode())
   }
+  await page.evaluate(() => {
+    location.hash = 'graphics/G-04-A001'
+  })
+  await page.getByRole('heading', { name: 'Wheelchair accessible' }).waitFor()
+  assert.equal(await page.locator('.plate-grid a').count(), 17)
   assert.deepEqual(errors, [])
   console.log('Offline fonts, photographs and files verified')
 } finally {

@@ -17,6 +17,7 @@ export function StationTile({
   className = '',
 }: StationTileProps) {
   const text = name?.trim().toUpperCase() || station.toUpperCase()
+  const bandText = text === 'ST. GEORGE' ? 'ST GEORGE' : text
   const [field, trim] = stations[station]
   const units = Array.from(text).reduce(
     (n, c) => n + (/[ .I]/.test(c) ? 0.43 : /[MW]/.test(c) ? 1.15 : 0.88),
@@ -45,8 +46,8 @@ export function StationTile({
       <div className="ttc-wall-field" aria-hidden="true">
         {band && (
           <div className="ttc-band">
-            <span>{text}</span>
-            <span>{text}</span>
+            <span>{bandText}</span>
+            <span>{bandText}</span>
           </div>
         )}
         <div className="ttc-wall-name">{text}</div>

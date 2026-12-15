@@ -1081,9 +1081,7 @@ footer a:only-child {
   .stage:not(.station-tiles) {
     padding-inline: 12px;
   }
-  .stage .ttc-sign {
-    font-size: max(15px, 5cqw);
-  }
+
   .table-wrap table,
   .table-wrap tbody,
   .table-wrap tr {
@@ -1179,4 +1177,70 @@ footer a:only-child {
 }
 .stage.next-train .sample {
   max-width: 440px;
+}
+
+.controls .ttc-choice {
+  font-family: var(--ttc-font-sans);
+}
+.stage.pictograms.light-stage,
+.stage.arrows.light-stage {
+  background: white;
+  color: var(--ttc-black);
+}
+
+/* Interactive preview settings belong to the guide, outside the transit kit. */
+.controls .ttc-choice input[role='switch'] {
+  appearance: none;
+  width: 36px;
+  height: 21px;
+  border: 0;
+  border-radius: 21px;
+  background: #737373;
+  display: flex;
+  align-items: center;
+  padding: 3px;
+}
+.controls .ttc-choice input[role='switch']::before {
+  content: '';
+  width: 15px;
+  height: 15px;
+  background: white;
+  border-radius: 50%;
+  transition: transform 0.15s;
+}
+.controls .ttc-choice input[role='switch']:checked {
+  background: var(--ttc-action);
+}
+.controls .ttc-choice input[role='switch']:checked::before {
+  transform: translateX(15px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .controls .ttc-choice input[role='switch']::before {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .controls .ttc-choice input[role='switch'] {
+    appearance: auto;
+  }
+  .controls .ttc-choice input[role='switch']::before {
+    display: none;
+  }
+}
+
+.controls .ttc-choice input[type='checkbox'][role='switch']:checked::before {
+  position: static;
+  border: 0;
+  width: 15px;
+  height: 15px;
+}
+.panel,
+.expanded,
+.viewer {
+  font-family: var(--ttc-font-sans);
+}
+@media (max-width: 680px) {
+  .ttc-dialog:not(.panel, .viewer, .expanded) .ttc-dialog-heading {
+    margin: -12px -15px 16px;
+  }
 }

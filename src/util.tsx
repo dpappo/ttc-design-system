@@ -77,7 +77,7 @@ export function External({ href, children }: { href: string; children: ReactNode
     </a>
   )
 }
-export const archive = 'ttc-ui-1.0.0.tgz'
+export const archive = 'ttc-ui-1.1.0.tgz'
 export function Download({ name = archive, children }: { name?: string; children: ReactNode }) {
   return (
     <a className="download" href={asset(name)} download={name}>

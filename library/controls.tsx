@@ -1,6 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { ButtonHTMLAttributes, InputHTMLAttributes, SelectHTMLAttributes, ReactNode } from 'react'
-import { CaretDownIcon, XIcon } from '@phosphor-icons/react'
 
 export function Button({
   variant = 'primary',
@@ -152,7 +151,9 @@ export function Accordion({ items }: { items: Panel[] }) {
         <details key={i}>
           <summary>
             {label}
-            <CaretDownIcon aria-hidden weight="bold" />
+            <svg aria-hidden="true" width="12" height="8" viewBox="0 0 12 8">
+              <path fill="#EC1D24" d="M0 1.41 1.41 0 6 4.58 10.59 0 12 1.41 6 7.41Z" />
+            </svg>
           </summary>
           <div>{content}</div>
         </details>
@@ -199,7 +200,9 @@ export function Dialog({
         <div className="ttc-dialog-heading">
           <strong id={id}>{title}</strong>
           <button type="button" aria-label="Close" onClick={onClose}>
-            <XIcon size={20} aria-hidden />
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20">
+              <path d="M3 3L17 17M17 3L3 17" fill="none" stroke="currentColor" strokeWidth="2" />
+            </svg>
           </button>
         </div>
         {children}

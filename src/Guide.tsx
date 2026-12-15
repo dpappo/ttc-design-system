@@ -1,3 +1,4 @@
+import { Graphics, Manual } from './Manual'
 import { ArrowRightIcon } from '@phosphor-icons/react'
 import { StationTile } from '../library'
 import { pages, type Page } from './catalog'
@@ -27,13 +28,16 @@ function Overview() {
         </p>
         <h3>What this library adds</h3>
         <p>
-          The interactive controls, tile colours and web typography are independent interpretations. Use
-          the kit for prototypes, editorial projects and digital interfaces. Station details, directions
-          and departure times in demos are illustrative. This project is unaffiliated with the TTC.
+          The digital controls draw on TTC.ca. Tile shades and locally available typefaces vary. Use the
+          kit for prototypes, editorial projects and digital interfaces. Station details, directions and
+          departure times in demos are illustrative. This project is unaffiliated with the TTC.
         </p>
         <div className="buttons-row">
           <a className="download" href="#installation">
             Install the library <ArrowRightIcon />
+          </a>
+          <a className="download" href="#graphics">
+            Browse 600 graphics <ArrowRightIcon />
           </a>
           <a className="download" href="#sources">
             Read the sources <ArrowRightIcon />
@@ -74,9 +78,9 @@ function Installation() {
         </div>
         <Code heading="Terminal" text={'npm install ./' + archive} />
         <p>
-          The archive includes {pages.filter((p) => p.api).length} components, TypeScript declarations,
-          design tokens and the Station typeface. npm resolves Phosphor Icons as a dependency. Keep the
-          archive alongside your lockfile for repeatable installs.
+          The archive includes {pages.filter((p) => p.api).length} editable components, two manual
+          viewers, TypeScript declarations, design tokens and the Station typeface. React is the only
+          peer dependency. Keep the archive alongside your lockfile for repeatable installs.
         </p>
       </section>
       <section>
@@ -119,6 +123,20 @@ export function Station() {
           <Download name="tokens.css">CSS variables</Download>
           <Download name="tokens.json">JSON tokens</Download>
         </div>
+      </section>
+      <section>
+        <h2>Use the manual artwork</h2>
+        <p>
+          Load the separate manual export for all 600 graphic cells and 15 assembled signs. Inline SVGs
+          work without the component stylesheet. Select an entry in the{' '}
+          <a href="#graphics">graphic library</a> to copy its code.
+        </p>
+        <Code
+          text={
+            'import { ManualGraphic, SignExample } from \'ttc-ui/manual\'\n\nexport function Sample() {\n  return (<>\n    <ManualGraphic code="G-04-A001" size={80} />\n    <SignExample name="jane" size={480} />\n  </>)\n}'
+          }
+        />
+        <Download name="ttc-graphics.zip">SVG set and index</Download>
       </section>
       <section>
         <h2>Before shipping</h2>
@@ -176,6 +194,8 @@ function Archive() {
 }
 const guides: Record<string, () => React.ReactNode> = {
   overview: Overview,
+  graphics: Graphics,
+  manual: Manual,
   installation: Installation,
   colour: Colours,
   typography: Typography,
