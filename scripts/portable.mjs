@@ -14,35 +14,47 @@ const mime = {
   'ttc-ui-1.2.0.tgz': 'application/gzip',
 }
 for (const image of readdirSync('dist/photos')) mime['photos/' + image] = 'image/webp'
-const files = Object.fromEntries(Object.entries(mime).map(([key, type]) => [key, toData(key, type)]))
-const assets = readdirSync('dist/assets')
-const script = read('assets/' + assets.find((f) => f.endsWith('.js'))).toString()
-const css = read('assets/' + assets.find((f) => f.endsWith('.css')))
-  .toString()
-  .replace(/(\.\/)?Station-[-\w]+\.ttf/, (name) => toData('assets/' + name.split('/').pop(), 'font/ttf'))
 const licenses = ['react', 'react-dom', '@phosphor-icons/react'].map((n) =>
   readFileSync('node_modules/' + n + '/LICENSE', 'utf8'),
 )
 licenses.push(readFileSync('library/OFL.txt', 'utf8'))
-const html = read('index.html')
-  .toString()
-  .replace(/<script[^>]*><\/script>/, '')
-  .replace(/<link rel="stylesheet".*?>/, () => '<style>' + css + '</style>')
-  .replace('./ttc.svg', () => files['ttc.svg'])
-  .replace(
-    '</body>',
-    () =>
-      '<script>window.TTC_FILES=' +
-      JSON.stringify(files) +
-      '</script>\n<script type="module">' +
-      script.replaceAll(/<\/script/gi, '<\\/script') +
-      '</script>\n</body>',
-  )
-  .replace('</head>', () => '<!--\n' + licenses.join('\n\n').replaceAll('--', '—') + '\n-->\n</head>')
+function portable(prefix, mime) {
+  const files = Object.fromEntries(Object.entries(mime).map(([key, type]) => [key, toData(key, type)]))
+  const dir = prefix + 'assets/'
+  const assets = readdirSync('dist/' + dir)
+  const script = read(dir + assets.find((f) => f.endsWith('.js'))).toString()
+  const css = read(dir + assets.find((f) => f.endsWith('.css')))
+    .toString()
+    .replace(/(\.\/)?Station-[-\w]+\.ttf/, (name) => toData(dir + name.split('/').pop(), 'font/ttf'))
+  return read(prefix + 'index.html')
+    .toString()
+    .replace(/<script[^>]*><\/script>/, '')
+    .replace(/<link rel="stylesheet".*?>/, () => '<style>' + css + '</style>')
+    .replace(prefix ? '../ttc.svg' : './ttc.svg', () => files['ttc.svg'])
+    .replace(
+      '</body>',
+      () =>
+        '<script>window.TTC_FILES=' +
+        JSON.stringify(files) +
+        '</script>\n<script type="module">' +
+        script.replaceAll(/<\/script/gi, '<\\/script') +
+        '</script>\n</body>',
+    )
+    .replace('</head>', () => '<!--\n' + licenses.join('\n\n').replaceAll('--', '—') + '\n-->\n</head>')
+}
+const html = portable('', mime)
+const images = Object.fromEntries(
+  Object.entries(mime).filter(([key]) => key === 'ttc.svg' || key.startsWith('photos/')),
+)
+for (const name of readdirSync('dist/transfer-images'))
+  images['transfer-images/' + name] = name.endsWith('.jpg') ? 'image/jpeg' : 'image/webp'
+const transfer = portable('transfer/', images)
 mkdirSync('release', { recursive: true })
 const name = 'TTC Design System.html'
 writeFileSync('release/' + name, html)
+writeFileSync('release/Transfer.html', transfer)
 const bundle = {
+  'Transfer.html': strToU8(transfer),
   [name]: strToU8(html),
   'ttc-ui-1.2.0.tgz': read('ttc-ui-1.2.0.tgz'),
   'tokens.json': read('tokens.json'),
@@ -56,4 +68,4 @@ copyToSite()
 function copyToSite() {
   writeFileSync('dist/ttc-design-system.zip', readFileSync('release/TTC Design System.zip'))
 }
-console.log('Wrote the offline guide and developer bundle in release/')
+console.log('Wrote the offline guide, magazine and developer bundle in release/')

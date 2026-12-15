@@ -1,3 +1,4 @@
+import { magazineUrl } from './assets'
 import { Graphics, Manual } from './Manual'
 import { ArrowRightIcon } from '@phosphor-icons/react'
 import { StationTile } from '../library'
@@ -41,6 +42,9 @@ function Overview() {
           </a>
           <a className="download" href="#sources">
             Read the sources <ArrowRightIcon />
+          </a>
+          <a className="download" href={magazineUrl}>
+            Read Transfer <ArrowRightIcon />
           </a>
         </div>
       </section>

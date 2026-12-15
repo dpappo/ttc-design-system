@@ -2,13 +2,23 @@
 
 An independent React library and illustrated guide to Toronto transit design. Explore **600 graphic elements**, **289 sign faces**, **15 assembled signs**, **24 editable components** and **27 historical station palettes**. Compare them with annotated photographs from the network.
 
-[**Explore the live library**](https://dpappo.github.io/ttc-design-system/) · [Browse the manual drawings](https://dpappo.github.io/ttc-design-system/#graphics) · [Download the offline kit](https://dpappo.github.io/ttc-design-system/ttc-design-system.zip) · [View the photo archive](https://dpappo.github.io/ttc-design-system/#photographs) · [Browse the research](https://dpappo.github.io/ttc-design-system/#sources)
+[**Explore the live library**](https://dpappo.github.io/ttc-design-system/) · [Read Transfer](https://dpappo.github.io/ttc-design-system/transfer/) · [Browse the manual drawings](https://dpappo.github.io/ttc-design-system/#graphics) · [Download the offline kit](https://dpappo.github.io/ttc-design-system/ttc-design-system.zip) · [View the photo archive](https://dpappo.github.io/ttc-design-system/#photographs) · [Browse the research](https://dpappo.github.io/ttc-design-system/#sources)
 
 [![The Station Tiles playground with a mint St. George wall and four additional station palettes](docs/station-tiles.png)](https://dpappo.github.io/ttc-design-system/#station-tiles)
 
 Start with [Station Tiles](https://dpappo.github.io/ttc-design-system/#station-tiles). Switch from St. George to Christie, type your own name, then turn off the glaze to see the underlying grid. Open **Code** to copy the React example with your settings. Press **⌘ K** or **Ctrl K** to jump to another component.
 
 This is an unofficial study of the Toronto Transit Commission’s visual language. It has no affiliation with the TTC. Service messages, arrival times, signs and directions are illustrative. Use the [TTC’s own tools](https://www.ttc.ca/) for travel information.
+
+## Transfer magazine
+
+[**Read Issue 01 · Toronto in Detail**](https://dpappo.github.io/ttc-design-system/transfer/)
+
+[![Transfer magazine cover featuring Steve Morgan’s photograph of Toronto streetcar 4381](docs/transfer.png)](https://dpappo.github.io/ttc-design-system/transfer/)
+
+Nine illustrated stories bring the components together in a transit magazine. Start with [Red Rocket](https://dpappo.github.io/ttc-design-system/transfer/#story/king), look for [a missing period at St. George](https://dpappo.github.io/ttc-design-system/transfer/#story/stgeorge) or follow [the hand-painted signs at Bathurst](https://dpappo.github.io/ttc-design-system/transfer/#story/bathurst). Each story links to its sources. The [station guide](https://dpappo.github.io/ttc-design-system/transfer/#stations) pairs five Line 2 tile reconstructions with photographs.
+
+Press **/** to search the full issue. Bookmarks stay in your browser. Open a photograph to see the full frame, then use the arrow keys to browse the 18 images. [Steve Morgan’s cover photograph](https://commons.wikimedia.org/wiki/File:Toronto_PCC_streetcar_with_water-filled_bumper_on_route_504_%281987%29.jpg) is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). See the [complete image credits](docs/credits.md).
 
 ## Use it in a React project
 
@@ -36,7 +46,7 @@ export function Bathurst() {
 
 [![Line 2 eastbound towards Kennedy with an accessible route to the left](docs/direction-signs.png)](https://dpappo.github.io/ttc-design-system/#direction-signs)
 
-**Working offline?** Extract the [full kit](https://dpappo.github.io/ttc-design-system/ttc-design-system.zip) and open `TTC Design System.html` in a browser. It embeds the examples, photographs, typeface and downloads. To install from the kit, keep the package archive intact and run `npm install ./ttc-ui-1.2.0.tgz` from the folder containing it.
+**Working offline?** Extract the [full kit](https://dpappo.github.io/ttc-design-system/ttc-design-system.zip) and open `TTC Design System.html` in a browser. It embeds the examples, photographs, typeface and downloads. Open `Transfer.html` to read the full issue offline. External references require a connection. To install from the kit, keep the package archive intact and run `npm install ./ttc-ui-1.2.0.tgz` from the folder containing it.
 
 ## Find a drawing
 
@@ -153,7 +163,7 @@ npm ci
 npm run dev
 ```
 
-Open the URL printed by Vite. The development command builds the downloadable library before starting the site. Run `npm run kit` again after editing library source to refresh the downloads.
+Open the URL printed by Vite. Append `/transfer/` for the magazine. The development command builds the downloadable library before starting the site. Run `npm run kit` again after editing library source to refresh the downloads.
 
 | Command           | Result                                                        |
 | ----------------- | ------------------------------------------------------------- |
@@ -184,7 +194,8 @@ The last command renders all 974 released SVGs in Chrome and compares them with 
 
 - [library/](library/) contains reusable React components, the font, CSS and tokens.
 - [src/catalog.tsx](src/catalog.tsx) defines documentation pages, example controls, props and references. [src/examples.tsx](src/examples.tsx) connects each preview to the code view.
-- [src/Research.tsx](src/Research.tsx) holds the bibliography, photo attributions and observation notes.
+- [src/Research.tsx](src/Research.tsx) holds the bibliography. [src/photoData.ts](src/photoData.ts) contains shared photo credits and observation notes.
+- [src/transfer/](src/transfer/) contains the magazine. Edit [issue.ts](src/transfer/issue.ts) for stories, sources, station notes and additional photographs. Each story ID doubles as a permanent link and bookmark key.
 - [scripts/](scripts/) builds the package and standalone guide. [tests/](tests/) checks the built artifacts.
 
 ### Publishing

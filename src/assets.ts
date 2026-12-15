@@ -7,3 +7,5 @@ declare global {
 export function asset(path: string) {
   return window.TTC_FILES?.[path] ?? './' + path
 }
+
+export const magazineUrl = window.TTC_FILES ? './Transfer.html' : './transfer/'

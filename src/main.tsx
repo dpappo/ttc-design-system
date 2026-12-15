@@ -1,5 +1,5 @@
 import { graphicIndex } from './graphicIndex'
-import { asset } from './assets'
+import { asset, magazineUrl } from './assets'
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
@@ -15,6 +15,7 @@ import {
   XIcon,
   CommandIcon,
   BookOpenIcon,
+  NewspaperIcon,
   ShapesIcon,
 } from '@phosphor-icons/react'
 import { Dialog } from '../library'
@@ -57,6 +58,12 @@ function Navigation({ current, close }: { current: Page; close: () => void }) {
                 {title}
               </a>
             ))}
+          {i === 0 && (
+            <a href={magazineUrl}>
+              <NewspaperIcon aria-hidden size={18} />
+              Transfer magazine
+            </a>
+          )}
         </details>
       ))}
       <small>

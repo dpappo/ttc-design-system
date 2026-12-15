@@ -7,9 +7,9 @@
     "dev": "vite --host 127.0.0.1",
     "start": "npm run dev",
     "kit": "node scripts/build-kit.mjs",
-    "build": "npm run kit && tsc --noEmit && vite build && node scripts/portable.mjs",
+    "build": "npm run kit && tsc --noEmit && vite build && vite build --mode transfer && node scripts/portable.mjs",
     "preview": "vite preview",
-    "test": "node --test tests/kit.mjs && node tests/browser.mjs && node tests/samples.mjs && node tests/portable.mjs",
+    "test": "node --test tests/kit.mjs && node tests/browser.mjs && node tests/samples.mjs && node tests/portable.mjs && node tests/transfer.mjs",
     "predev": "npm run kit",
     "lint": "prettier --check ."
   },

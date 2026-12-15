@@ -47,7 +47,9 @@ try {
   await page.goto(root)
   await check('.ttc-wall-name')
   await page.evaluate(() => document.fonts.ready)
-  const slugs = await page.locator('aside a').evaluateAll((links) => links.map((a) => a.hash.slice(1)))
+  const slugs = await page
+    .locator('aside a[href^="#"]')
+    .evaluateAll((links) => links.map((a) => a.hash.slice(1)))
   console.log('Pages:', slugs.length)
   await mkdir('node_modules/.cache/samples', { recursive: true })
   for (const width of [1440, 1024, 768, 320]) {
