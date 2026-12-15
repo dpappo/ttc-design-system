@@ -1,0 +1,9 @@
+node_modules
+dist
+.kit
+.DS_Store
+*.log
+release
+public/ttc-ui-*.tgz
+public/tokens.json
+public/tokens.css

@@ -1,0 +1,150 @@
+import { chromium } from 'playwright'
+import { AxeBuilder } from '@axe-core/playwright'
+import { preview } from 'vite'
+import assert from 'node:assert/strict'
+import { writeFile, mkdir } from 'node:fs/promises'
+const server = await preview({ preview: { host: '127.0.0.1', port: 4280 } })
+const root = server.resolvedUrls.local[0]
+const browser = await chromium.launch(
+  process.env.TTC_BROWSER === 'chromium' ? {} : { channel: 'chrome' },
+)
+const ctx = await browser.newContext({
+  viewport: { width: 1440, height: 900 },
+  colorScheme: 'light',
+  permissions: ['clipboard-write', 'clipboard-read'],
+})
+const page = await ctx.newPage()
+const errors = []
+page.on('pageerror', (e) => errors.push(e.message))
+page.on('response', (r) => {
+  if (r.status() >= 400) errors.push(r.status() + ' ' + r.url())
+})
+page.setDefaultTimeout(4000)
+const click = (s) => page.locator(s).first().click()
+const check = (s) => page.locator(s).first().waitFor({ state: 'visible' })
+async function jump(id) {
+  await page.evaluate((id) => {
+    location.hash = id
+  }, id)
+  await page.waitForFunction(
+    (id) => document.querySelector('aside a[aria-current]')?.hash === '#' + id,
+    id,
+  )
+}
+const axeResults = new Map()
+async function scan(name) {
+  const report = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze()
+  for (const item of report.violations) {
+    for (const node of item.nodes) {
+      const key = item.id + ' ' + node.target.join(' ')
+      if (!axeResults.has(key)) axeResults.set(key, name + ': ' + node.failureSummary)
+    }
+  }
+}
+try {
+  await page.goto(root)
+  await check('.ttc-wall-name')
+  await page.evaluate(() => document.fonts.ready)
+  const slugs = await page.locator('aside a').evaluateAll((links) => links.map((a) => a.hash.slice(1)))
+  console.log('Pages:', slugs.length)
+  await mkdir('node_modules/.cache/samples', { recursive: true })
+  for (const width of [1440, 1024, 768, 320]) {
+    await page.setViewportSize({ width, height: 880 })
+    for (const id of slugs) {
+      await jump(id)
+      const clipping = await page.evaluate(() => {
+        const issues = []
+        if (document.documentElement.scrollWidth > innerWidth) issues.push('page overflow')
+        for (const el of document.querySelectorAll(
+          'article :is(.sample,.control,.ttc-wall-name,.stage,.ttc-sign,.preview-body,.compare,.ttc-header,.ttc-diagram,.ttc-field,.type-rows>div)',
+        )) {
+          if (el.clientWidth && el.scrollWidth > el.clientWidth + 2)
+            issues.push(el.className + ': ' + el.scrollWidth + '/' + el.clientWidth)
+        }
+        return issues
+      })
+      if (clipping.length) errors.push(width + ' ' + id + ' ' + clipping.join(','))
+      if (width === 1440) {
+        await scan(id)
+        if (await page.locator('.preview-bar').count()) {
+          await click('.preview-tabs button:last-child')
+          await writeFile(
+            'node_modules/.cache/samples/' + id + '.tsx',
+            await page.locator('pre code').innerText(),
+          )
+          await click('.preview-tabs button:first-child')
+        }
+      }
+    }
+    console.log(width + ' px checked')
+  }
+  console.log('Issues:', errors.length, Array.from(axeResults).slice(0, 25), errors)
+  await jump('station-tiles')
+  await click('.menu-toggle')
+  await click('.menu .side a[href="#colour"]')
+  await check('.contrast')
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.keyboard.press('Control+k')
+  await check('.search-panel')
+  await page.waitForSelector('.search-panel input:focus')
+  await page.keyboard.type('station tiles')
+  assert.equal(await page.locator('.search-panel input').inputValue(), 'station tiles')
+  await page.keyboard.press('Enter')
+  await page.locator('.station-tiles').first().waitFor()
+  await page.locator('.control-station select').selectOption('Christie')
+  await page.locator('.control-name input').fill('Toronto')
+  await click('.tile-controls [role="switch"]')
+  await check('.station-tiles [data-band=false]')
+  await click('.preview-tabs button:last-child')
+  assert.match(await page.locator('pre code').innerText(), /Toronto/)
+  await click('.codebox .copy')
+  assert.match(await page.evaluate(() => navigator.clipboard.readText()), /Christie/)
+  await click('.preview-tabs button:first-child')
+  await click('[aria-label="Expand preview"]')
+  await check('.expanded[open]')
+  await page.keyboard.press('Escape')
+  await click('[aria-label="Reset preview"]')
+  assert.equal(await page.locator('.station-tiles .ttc-wall-name').innerText(), 'ST. GEORGE')
+  await click('[aria-label="Next variants"]')
+  await click('.variant-grid button')
+  assert.equal(await page.locator('.station-tiles .ttc-wall-name').innerText(), 'CHESTER')
+  await click('.kit-button')
+  for (const link of await page.locator('.downloads [download]').all()) {
+    const [d] = await Promise.all([page.waitForEvent('download'), link.click()])
+    console.log('Download:', d.suggestedFilename())
+    assert.equal(await d.failure(), null)
+  }
+  await page.keyboard.press('Escape')
+  await click('.theme-button')
+  await page.waitForSelector('html[data-theme=dark]')
+  await page.evaluate(() => Promise.allSettled(document.getAnimations().map((a) => a.finished)))
+  for (const id of ['station-tiles', 'colour', 'direction-signs', 'buttons', 'alerts', 'text-fields']) {
+    await jump(id)
+    await scan('dark ' + id)
+  }
+  await jump('photographs')
+  for (const img of await page.locator('.photos img').all()) {
+    await img.scrollIntoViewIfNeeded()
+    await img.evaluate((img) => img.decode())
+  }
+  await click('.photos button')
+  await click('[aria-label="Next photo"]')
+  await page.keyboard.press('Escape')
+  await jump('dialog')
+  await click('.stage .ttc-button')
+  await page.keyboard.press('Escape')
+  assert(await page.locator('.stage .ttc-button').evaluate((el) => document.activeElement === el))
+  await jump('tabs')
+  await page.locator('[role=tab]').first().focus()
+  await page.keyboard.press('ArrowRight')
+  assert.equal(await page.locator('[role=tab][aria-selected=true]').textContent(), 'Streetcar')
+  console.log('Interactive checks complete')
+  if (axeResults.size) console.log(Array.from(axeResults).slice(-15))
+  assert.deepEqual(errors, [])
+  assert.equal(axeResults.size, 0)
+} finally {
+  await browser.close()
+  server.httpServer.close()
+}

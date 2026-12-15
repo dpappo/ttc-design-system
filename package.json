@@ -1,0 +1,33 @@
+{
+  "name": "ttc-design-system",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "start": "npm run dev",
+    "kit": "node scripts/build-kit.mjs",
+    "build": "npm run kit && tsc --noEmit && vite build && node scripts/portable.mjs",
+    "preview": "vite preview",
+    "test": "node --test tests/kit.mjs && node tests/browser.mjs && node tests/samples.mjs && node tests/portable.mjs",
+    "predev": "npm run kit",
+    "lint": "prettier --check ."
+  },
+  "dependencies": {
+    "@phosphor-icons/react": "^2.1.10",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "fflate": "^0.8.4",
+    "playwright": "^1.66.0",
+    "prettier": "^3.10.3",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.3"
+  }
+}

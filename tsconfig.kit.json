@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "rootDir": "library",
+    "outDir": ".kit",
+    "types": ["react", "react-dom"]
+  },
+  "include": ["library"]
+}
