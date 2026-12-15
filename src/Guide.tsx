@@ -37,7 +37,7 @@ function Overview() {
             Install the library <ArrowRightIcon />
           </a>
           <a className="download" href="#graphics">
-            Browse 600 graphics <ArrowRightIcon />
+            Browse 889 drawings <ArrowRightIcon />
           </a>
           <a className="download" href="#sources">
             Read the sources <ArrowRightIcon />
@@ -127,8 +127,8 @@ export function Station() {
       <section>
         <h2>Use the manual artwork</h2>
         <p>
-          Load the separate manual export for all 600 graphic cells and 15 assembled signs. Inline SVGs
-          work without the component stylesheet. Select an entry in the{' '}
+          Load the separate manual export for all 600 graphic cells, 289 sign faces and 15 assembled
+          signs. Inline SVGs work without the component stylesheet. Select an entry in the{' '}
           <a href="#graphics">graphic library</a> to copy its code.
         </p>
         <Code

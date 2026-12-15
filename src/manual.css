@@ -257,3 +257,151 @@
 .plate-face.dark.proof {
   background: #231f20;
 }
+.plate-face svg {
+  max-height: 100%;
+}
+.plate-grid .plate-face {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+.plate-inspector .plate-face {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  padding: 12px;
+}
+.plate-inspector .plate-face svg {
+  max-height: 310px;
+}
+.sign-drawings {
+  display: inline-block;
+  margin-top: 6px;
+}
+.map-register {
+  overflow: auto;
+  max-height: 360px;
+  border-block: 1px solid var(--rule);
+}
+.map-register > div {
+  display: grid;
+  grid-template-columns: 1fr 130px 95px;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  padding: 14px 2px;
+}
+.map-register > div + div {
+  border-top: 1px solid var(--rule);
+}
+.map-register small {
+  color: var(--sub);
+  display: block;
+  margin-top: 4px;
+}
+.map-register a {
+  justify-self: end;
+  font-size: 14px;
+}
+.stop-studies {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+}
+.stop-studies a {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+  font-size: 14px;
+}
+.stop-studies img {
+  height: 320px;
+  display: block;
+  background: white;
+  border: 1px solid var(--rule);
+  border-radius: var(--curve);
+  object-fit: contain;
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 8px;
+}
+@media (max-width: 680px) {
+  .plate-inspector .plate-face svg {
+    max-height: 188px;
+  }
+  .map-register > div {
+    grid-template-columns: 1fr auto;
+  }
+  .map-register > div > div {
+    grid-column: 1/-1;
+  }
+  .stop-studies img {
+    height: 260px;
+  }
+}
+.plate-inspector .plate-face {
+  position: relative;
+}
+.plate-inspector .inspect-button {
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+  background: var(--page);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+}
+.proof-view .ttc-dialog-heading strong {
+  overflow-wrap: anywhere;
+}
+.zoom-area {
+  overflow: auto;
+  height: 56dvh;
+  overscroll-behavior: contain;
+  border: 1px solid var(--rule);
+}
+.zoom-area .plate-face {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.zoom-area svg {
+  height: 100%;
+}
+.zoom-levels {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  font-size: 14px;
+}
+.zoom-levels button {
+  border-radius: 5px;
+  min-width: 42px;
+  height: 34px;
+  background: var(--quiet);
+  border: 1px solid var(--rule);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.zoom-levels button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--page);
+}
+.zoom-levels a {
+  margin-left: auto;
+}
+
+.point-switch {
+  display: inline-flex;
+  align-items: center;
+  font-size: 15px;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.point-switch input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--red);
+}

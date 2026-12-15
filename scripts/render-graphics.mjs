@@ -6,6 +6,13 @@ import { unzipSync, strFromU8 } from 'fflate'
 const files = unzipSync(readFileSync('dist/ttc-graphics.zip'))
 const index = JSON.parse(strFromU8(files['index.json']))
 const entries = Object.entries(index).map(([code, { file }]) => [code, strFromU8(files[file])])
+for (const [code, { symbol }] of Object.entries(index)) {
+  if (symbol) entries.push([code + '-symbol', strFromU8(files[symbol])])
+}
+for (const [name, file] of Object.entries(files)) {
+  if (name.startsWith('examples/') && name.endsWith('.svg'))
+    entries.push([name.slice(9, -4), strFromU8(file)])
+}
 const browser = await chromium.launch(
   process.env.TTC_BROWSER === 'chromium' ? {} : { channel: 'chrome' },
 )

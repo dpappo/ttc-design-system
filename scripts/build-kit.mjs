@@ -6,7 +6,8 @@ import { execFileSync } from 'node:child_process'
 const run = (cmd, ...args) => execFileSync(cmd, args, { stdio: 'inherit' })
 run('node_modules/.bin/tsc', '-p', 'tsconfig.kit.json')
 const { tokens } = await import('../.kit/tokens.js')
-const { plates, ManualGraphic, signTypes, signExamples, SignExample } = await import('../.kit/manual.js')
+const { plates, ManualGraphic, faceSizes, modules, mapSchedule, signTypes, signExamples, SignExample } =
+  await import('../.kit/manual.js')
 writeFileSync('public/graphics.json', JSON.stringify({ ...plates, ...signExamples }))
 const graphics = {}
 const index = {}
@@ -14,7 +15,14 @@ for (const [code, [name, page]] of Object.entries(plates)) {
   const file = code.slice(0, 4) + '/' + code + '.svg'
   const svg = renderToStaticMarkup(createElement(ManualGraphic, { code, size: 256 }))
   graphics[file] = strToU8(svg)
+  const symbol = code.startsWith('A-20-') ? 'room-symbols/' + code + '.svg' : undefined
+  if (symbol)
+    graphics[symbol] = strToU8(
+      renderToStaticMarkup(createElement(ManualGraphic, { code, size: 256, symbolOnly: true })),
+    )
   index[code] = {
+    symbol,
+    heightWidthMm: faceSizes[code],
     name,
     page,
     file,
@@ -29,7 +37,11 @@ for (const name of Object.keys(signExamples)) {
   )
 }
 graphics['index.json'] = strToU8(JSON.stringify(index, null, 2))
+graphics['modules.json'] = strToU8(JSON.stringify(modules))
+graphics['map-schedule.json'] = strToU8(JSON.stringify(mapSchedule, null, 2))
 graphics['sign-types.json'] = strToU8(JSON.stringify(signTypes, null, 2))
+for (const name of ['C-13-001.png', 'C-14-001.png'])
+  graphics['references/' + name] = readFileSync('public/' + name)
 graphics['README.md'] = readFileSync('library/README.md')
 writeFileSync('public/ttc-graphics.zip', zipSync(graphics))
 const declarations = []
@@ -53,7 +65,7 @@ copyFileSync('public/tokens.json', '.kit/tokens.json')
 copyFileSync('library/tokens.css', 'public/tokens.css')
 const manifest = {
   name: 'ttc-ui',
-  version: '1.1.0',
+  version: '1.2.0',
   description: 'Independent Toronto transit components and design tokens for React',
   type: 'module',
   main: './index.js',

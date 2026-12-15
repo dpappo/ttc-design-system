@@ -3,9 +3,13 @@ import {
   ArrowLeftIcon,
   ArrowRightIcon,
   DownloadSimpleIcon,
+  ArrowsOutIcon,
   MagnifyingGlassIcon,
 } from '@phosphor-icons/react'
+import { Dialog } from '../library/controls'
 import { Graphic, type Plate } from '../library/Graphic'
+import { modules } from '../library/modules'
+import { roomLayers, faceSizes, mapSchedule } from '../library/sheetData'
 import { signTypes } from '../library/signTypes'
 import { Code, Copy, Download, External } from './util'
 import { manual } from './Research'
@@ -35,6 +39,35 @@ const families: Record<string, string> = {
   'G-08-A': 'Stop poles',
   'G-08-B': 'Bus bays and routes',
   'G-09': 'Emergency exits',
+  'A-': 'Identification signs',
+  'A-14': 'Elevator position indicators',
+  'A-16': 'Waiting area · powered',
+  'A-17': 'Waiting area · unpowered',
+  'A-20': 'Room signs',
+  'A-21': 'Door signs',
+  'A-22': 'Stairwells',
+  'A-23': 'Staff washrooms',
+  'B-': 'Regulatory signs',
+  'B-01': 'Fire notices · street',
+  'B-02': 'Fire notices · elevator',
+  'B-04': 'Washroom notices',
+  'B-06': 'Train stop indicators',
+  'B-07': 'Danger and notice signs',
+  'B-08': 'Emergency trip locations',
+  'B-09': 'Chainage markers',
+  'B-10': 'Emergency alarm stations',
+  'B-11': 'Door decals',
+  'B-12': 'Vehicle decals',
+  'C-': 'Operational signs',
+  'C-01': 'Elevator buttons with Braille',
+  'C-02': 'Help buttons',
+  'C-03': 'Intercom · freestanding',
+  'C-04': 'Intercom · wall',
+  'C-05': 'Hall call panels',
+  'C-06': 'Car control panels',
+  'C-07': 'Tactile directories',
+  'C-08': 'Floor tags',
+  'C-18': 'Station maps',
 }
 const pdf = (n: number) => manual + '#page=' + n
 const printedCode = (key: string) => key.slice(0, 9)
@@ -86,6 +119,8 @@ export function Graphics() {
   const [query, type] = useState('')
   const [requestedPage, go] = useState<number | null>(null)
   const [proof, setProof] = useState(false)
+  const [zoom, magnify] = useState(0)
+  const [crop, cropTo] = useState(false)
   const [size, resize] = useState(128)
   const [background, show] = useState(true)
   const preview = useRef<HTMLDivElement>(null)
@@ -136,7 +171,7 @@ export function Graphics() {
         {error ? 'Unable to open the collection. Reload the page to retry.' : 'Loading the plates…'}
       </p>
     )
-  const all = Object.keys(drawings).filter((id) => id.startsWith('G-'))
+  const all = Object.keys(graphicIndex)
   const search = query.toLowerCase().trim().split(/\s+/)
   const results = all.filter((id) => {
     const words = (id + ' ' + drawings[id][0] + ' ' + familyOf(id)).toLowerCase()
@@ -146,6 +181,10 @@ export function Graphics() {
   const current = all.includes(key) ? key : (results[page * pageSize] ?? 'G-04-A001')
   const plate = drawings[current]
   const [name, n, , dark] = plate
+  const room = roomLayers[current]
+  const symbol = !!room && crop
+  const shown: Plate = symbol ? [name, n, 4000, 0, plate[4].slice(-room), 4000] : plate
+  const dimensions = faceSizes[current]
   const total = Math.ceil(results.length / pageSize)
   function clearSelection() {
     choose('')
@@ -166,10 +205,12 @@ export function Graphics() {
     )
     const link = document.createElement('a')
     link.href = url
-    link.download = current + '.svg'
+    link.download = current + (symbol ? '-symbol' : '') + '.svg'
     link.click()
     setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
+  const surface =
+    'plate-face' + (proof ? ' proof' : '') + (dark ? (background ? ' dark' : ' transparent') : '')
   const snippet =
     "import { ManualGraphic } from 'ttc-ui/manual'\n\n<ManualGraphic code=\"" +
     current +
@@ -177,6 +218,7 @@ export function Graphics() {
     size +
     '}' +
     (dark && !background ? ' background={false}' : '') +
+    (symbol ? ' symbolOnly' : '') +
     (proof ? ' inkMode="proof"' : '') +
     ' />'
   return (
@@ -185,15 +227,17 @@ export function Graphics() {
         <p role="alert">No exact plate matches {key}. Search the index below.</p>
       )}
       <section className="plate-inspector">
-        <div
-          ref={preview}
-          className={
-            'plate-face' +
-            (proof ? ' proof' : '') +
-            (dark ? (background ? ' dark' : ' transparent') : '')
-          }
-        >
-          <Graphic plate={plate} size={size} background={background} inkMode={proof ? 'proof' : 'rgb'} />
+        <div ref={preview} className={surface}>
+          <Graphic plate={shown} size={size} background={background} inkMode={proof ? 'proof' : 'rgb'} />
+          <button
+            type="button"
+            className="icon inspect-button"
+            aria-label="Enlarge drawing"
+            title="Enlarge drawing"
+            onClick={() => magnify(1)}
+          >
+            <ArrowsOutIcon aria-hidden size={19} />
+          </button>
         </div>
         <div className="plate-info">
           <div>
@@ -202,8 +246,17 @@ export function Graphics() {
           </div>
           <h2>{name}</h2>
           <p>
-            {familyOf(current)} · <External href={pdf(n)}>Manual p. {n + 3}</External>
+            {familyOf(current)} · <External href={pdf(n)}>PDF sheet {n}</External>
           </p>
+          {dimensions && (
+            <p>
+              {dimensions[0]} mm high × {dimensions[1]} mm wide{current === 'A-16-001' && ' · full face'}
+            </p>
+          )}
+          {current === 'B-09-001' && <p>The artwork is 3∶1. The caption gives a 5∶1 size.</p>}
+          {current.startsWith('B-07') && (
+            <p>Several vertical panels have an empty symbol field in this edition.</p>
+          )}
           <div className="plate-tools">
             <label>
               Size{' '}
@@ -219,6 +272,12 @@ export function Graphics() {
               <input type="checkbox" checked={proof} onChange={(e) => setProof(e.target.checked)} /> PDF
               colours
             </label>
+            {!!room && (
+              <label>
+                <input type="checkbox" checked={crop} onChange={(e) => cropTo(e.target.checked)} />{' '}
+                Symbol only
+              </label>
+            )}
             {!!dark && (
               <label>
                 <input type="checkbox" checked={background} onChange={(e) => show(e.target.checked)} />{' '}
@@ -232,10 +291,44 @@ export function Graphics() {
           </button>
         </div>
       </section>
+      <Dialog
+        title={displayKey(current) + ' · ' + name}
+        open={zoom > 0}
+        onClose={() => magnify(0)}
+        className="viewer proof-view"
+      >
+        {zoom > 0 && (
+          <>
+            <div className="zoom-area" tabIndex={0} role="region" aria-label="Enlarged drawing">
+              <div className={surface} style={{ width: zoom * 100 + '%', height: zoom * 100 + '%' }}>
+                <Graphic
+                  plate={shown}
+                  size="100%"
+                  background={background}
+                  inkMode={proof ? 'proof' : 'rgb'}
+                />
+              </div>
+            </div>
+            <div className="zoom-levels">
+              {[1, 2, 4].map((level) => (
+                <button
+                  type="button"
+                  key={level}
+                  aria-pressed={zoom === level}
+                  onClick={() => magnify(level)}
+                >
+                  {level}×
+                </button>
+              ))}
+              <External href={pdf(n)}>PDF sheet {n}</External>
+            </div>
+          </>
+        )}
+      </Dialog>
       <Code text={snippet} />
       <section className="manual-browser">
         <div ref={list} className="section-head">
-          <h2>Graphic elements</h2>
+          <h2>Browse drawings</h2>
           <Download name="ttc-graphics.zip">Download SVG set</Download>
         </div>
         <div className="manual-filters">
@@ -258,6 +351,7 @@ export function Graphics() {
             <option value="">All families</option>
             {Object.entries(families).map(([value, label]) => (
               <option key={value} value={value}>
+                {value.endsWith('-') ? '' : value + ' · '}
                 {label} ({all.filter((id) => id.startsWith(value)).length})
               </option>
             ))}
@@ -333,12 +427,12 @@ export function Graphics() {
           chapters. The sample names are library keys. The illustrated lettering is fixed.
         </p>
         {Object.entries(drawings)
-          .filter(([id]) => !id.startsWith('G-'))
+          .filter(([id]) => !Object.hasOwn(graphicIndex, id))
           .map(([id, plate]) => (
             <details key={id} className="assembled">
               <summary>{plate[0]}</summary>
               <Graphic plate={plate} size={720} />
-              <External href={pdf(plate[1])}>Manual p. {plate[1] + 3}</External>
+              <External href={pdf(plate[1])}>PDF sheet {plate[1]}</External>
               <Code
                 text={
                   "import { SignExample } from 'ttc-ui/manual'\n\n<SignExample name=\"" + id + '\" />'
@@ -360,6 +454,12 @@ export function Graphics() {
           <code>G-04-D128-car</code> or <code>G-04-D128-platform</code> to select one. Arrow names follow
           the pictured turns where captions conflict. The historical line proposals, destinations and
           logos are preserved as printed.
+        </p>
+        <p>
+          The A, B and C series reproduce 289 sign faces. Select a <a href="#graphics/A-20">room sign</a>{' '}
+          and turn on Symbol only to export its pictogram without the caption. In the 2014 PDF, some{' '}
+          <a href="#graphics/B-07">vertical notices</a> have a blank field above the text. The artwork
+          retains that space. See the horizontal version for the corresponding symbol.
         </p>
         <p>
           These are independent study files. The TTC and partner organizations retain their respective
@@ -436,20 +536,67 @@ const classes: Record<string, string> = {
   D: 'Directional',
   E: 'Temporary',
 }
-const dimensions = [
-  [400, 300, 162, 215, 106, 71],
-  [350, 262, 141, 188, 93, 62],
-  [300, 225, 121, 161, 80, 53],
-  [275, 206, 111, 148, 73, 49],
-  [250, 187, 101, 134, 66, 44],
-  [225, 169, 0, 121, 60, 40],
-  [200, 150, 0, 107, 53, 35],
-  [175, 131, 0, 94, 47, 31],
-  [150, 112, 0, 81, 40, 27],
-]
+// Section headings and individual artwork disagree in two runs of numbers.
+const crosswalk: Record<string, string> = {
+  'A-21': '',
+  'A-22': 'A-21',
+  'A-23': 'A-22',
+  'A-24': 'A-23',
+  'B-11': '',
+  'B-12': 'B-11',
+  'B-13': 'B-12',
+}
+function DrawingsLink({ id }: { id: string }) {
+  const family = crosswalk[id] ?? id
+  if (!family || !families[family]) return null
+  return (
+    <a className="sign-drawings" href={'#graphics/' + family}>
+      View {family} drawings
+    </a>
+  )
+}
+
+function MapRegister() {
+  const [query, filter] = useState('')
+  const terms = query.trim().toLowerCase().split(/\s+/)
+  const rows = mapSchedule.filter((row) =>
+    terms.every((term) => row.join(' ').toLowerCase().includes(term)),
+  )
+  return (
+    <section className="manual-browser">
+      <h2>Station map schedule</h2>
+      <p>
+        The manual lists 122 platform maps for the 2014 network. It illustrates four at St George. The
+        other rows link to their original listing. Eglinton West repeats the North York Centre southbound
+        code, and the Wilson code omits a hyphen.
+      </p>
+      <div className="manual-filters">
+        <SearchField label="Search station, map code or direction" value={query} update={filter} />
+      </div>
+      <p role="status">{rows.length} of 122 map entries</p>
+      <div className="map-register" role="region" aria-label="Matching maps" tabIndex={0}>
+        {rows.map(([id, station, code, direction, page]) => (
+          <div key={id + code}>
+            <div>
+              <strong>{station}</strong>
+              <small>{direction}</small>
+            </div>
+            <code>{code}</code>
+            {Object.hasOwn(graphicIndex, code) ? (
+              <a href={'#graphics/' + code}>View SVG</a>
+            ) : (
+              <External href={pdf(page)}>Sheet {page}</External>
+            )}
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}
 export function Manual() {
   const [query, type] = useState('')
   const [family, filter] = useState('')
+  const [points, setPoints] = useState(false)
   const [sheet, pick] = useState(1)
   const matches = Object.entries(signTypes).filter(
     ([id, [name, mount]]) =>
@@ -461,7 +608,7 @@ export function Manual() {
       <section className="text-section">
         <h2>September 2014 edition</h2>
         <p>
-          Browse the <a href="#graphics/G-04-A001">600 digitized drawings</a> or open any of the 244
+          Browse the <a href="#graphics/G-04-A001">889 digitized drawings</a> or open any of the 244
           sheets in the archived PDF. Sheet numbers follow the file. The printed page numbers skip ahead
           in several places.
         </p>
@@ -488,8 +635,8 @@ export function Manual() {
         <h2>Sign schedule</h2>
         <p>
           All 75 signs listed in §4.1.3. Links open the detail when available and the schedule where the
-          archive has no separate sheet. The decal numbering shifts after B-10. Follow the subject on the
-          linked drawing.
+          archive has no separate sheet. Door, stairwell, washroom and decal captions use different codes
+          from the schedule. The drawing links follow the subject.
         </p>
         <div className="manual-filters">
           <SearchField label="Search name, code or mount" value={query} update={type} />
@@ -513,6 +660,7 @@ export function Manual() {
                   {mounts[mount]} · {faces} {faces === 1 ? 'face' : 'faces'} ·{' '}
                   {power ? 'Powered' : 'Unpowered'}
                 </small>
+                <DrawingsLink id={id} />
               </div>
               <External href={pdf(n)}>
                 {n >= 84 && n <= 86 ? 'List' : 'Detail'} {n}
@@ -521,32 +669,66 @@ export function Manual() {
           ))}
         </div>
       </section>
+      <MapRegister />
+      <section className="text-section">
+        <h2>Stop poles</h2>
+        <p>
+          <External href={pdf(224)}>Sheet 224</External> illustrates two ways of mounting the same route
+          stack. The manual depicts the hardware in perspective. These two details preserve the original
+          shading as PNGs. For flat artwork, open the <a href="#graphics/G-08">surface modules</a>.
+        </p>
+        <div className="stop-studies">
+          {['Cylinder post', 'Kydex pan post'].map((title, i) => {
+            const code = 'C-' + (13 + i) + '-001'
+            const url = asset(code + '.png')
+            return (
+              <a key={code} href={url} download={code + '.png'}>
+                <img alt={title} loading="lazy" src={url} />
+                <strong>{code}</strong>
+                {title}
+                <small>Download PNG</small>
+              </a>
+            )
+          })}
+        </div>
+      </section>
       <section>
         <h2>Module heights</h2>
         <p>
-          Dimensions in millimetres from <External href={pdf(29)}>§2.6.3</External>. The final column
-          applies to three-line copy and the small line in both mixed-size layouts. A dash marks an
-          unlisted size.
+          Module height, symbol height and type sizes from <External href={pdf(29)}>§2.6.3</External>.
+          The final column applies to three-line copy and the small line in both mixed-size layouts. A
+          dash marks an unlisted size.
         </p>
+        <label className="point-switch">
+          <input type="checkbox" checked={points} onChange={(e) => setPoints(e.target.checked)} /> Show
+          type in points
+        </label>
         <div
           className="sizes-table"
           tabIndex={0}
           role="region"
-          aria-label="Module heights in millimetres"
+          aria-label={
+            points
+              ? 'Module and symbol heights in millimetres, font sizes in points'
+              : 'Module and symbol heights and type x-heights in millimetres'
+          }
         >
           <table>
             <thead>
               <tr>
-                {['Module', 'Symbol', 'Station ID', 'Line ID', 'Two lines', 'Small text'].map((h) => (
-                  <th key={h}>{h}</th>
+                {['Module', 'Symbol', 'Station ID', 'Line ID', 'Two lines', 'Small text'].map((h, i) => (
+                  <th key={h}>
+                    {h} {points && i > 1 ? '(pt)' : '(mm)'}
+                  </th>
                 ))}
               </tr>
             </thead>
             <tbody>
-              {dimensions.map(([height, ...row]) => (
+              {modules.map(([height, symbol, ...row]) => (
                 <tr key={height}>
                   <th scope="row">{height}</th>
-                  {row.map((v, i) => (
+                  <td>{symbol}</td>
+                  {row.slice(points ? 4 : 0, points ? 8 : 4).map((v, i) => (
                     <td key={i}>{v || '–'}</td>
                   ))}
                 </tr>
@@ -556,6 +738,20 @@ export function Manual() {
         </div>
       </section>
       <section className="text-section">
+        <h2>Reading sign codes</h2>
+        <p>
+          <a href="#graphics/G-04-A001">G-04-A001</a> is a graphic. The family identifies pictograms, the
+          letter picks out accessibility and the three digits select a drawing.{' '}
+          <a href="#graphics/A-20-049">A-20-049</a> is an assembled room sign. Its suffix identifies one
+          door label among 70.
+        </p>
+        <p>
+          A location plan adds a third identifier. In <External href={pdf(82)}>A09-13Y-2P-31</External>,
+          A09 selects the sign type, 13Y the station, 2P the level and 31 the position in that level’s
+          numbering sequence. The <External href={pdf(83)}>mount code</External> describes how the sign
+          meets its surroundings. P projects from a wall, S hangs from above, W sits against a surface
+          and F stands on its own.
+        </p>
         <h2>Planning a route</h2>
         <p>
           Follow the <External href={pdf(78)}>illustrated journey</External> from entrance to platform.
@@ -569,6 +765,19 @@ export function Manual() {
           above the platform. The 100 mm names sit at 2,775 mm, optionally in a 200 mm ribbon. Centre a
           small name above each large one. The minimums are 18 small names per track wall and 10 per
           platform wall.
+        </p>
+        <p>
+          <External href={pdf(235)}>Directional boxes</External> combine adjacent modules. Start with the
+          arrow, then the pictogram or line code and the message. For a right turn reverse that order.
+          Give destinations of equal priority a shared arrow if they point the same way. Compare the{' '}
+          <a href="#graphics/G-07">type layouts</a> and{' '}
+          <a href="#graphics/G-09">separate exit modules</a>.
+        </p>
+        <p>
+          On the <External href={pdf(76)}>durability sheet</External>, a typical sign has a minimum
+          design life of ten years. The <External href={pdf(243)}>appendix</External> expands
+          abbreviations used on the drawings. AFF measures height above the finished floor, EGF is the
+          visible part of a framed graphic and PES is the platform edge signband.
         </p>
       </section>
     </>

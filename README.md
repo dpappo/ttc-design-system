@@ -1,6 +1,6 @@
 # TTC Design System
 
-An independent React library and illustrated guide to Toronto transit design. Explore **600 manual drawings**, **15 assembled signs**, **24 editable components** and **27 historical station palettes**. Compare them with annotated photographs from the network.
+An independent React library and illustrated guide to Toronto transit design. Explore **600 graphic elements**, **289 sign faces**, **15 assembled signs**, **24 editable components** and **27 historical station palettes**. Compare them with annotated photographs from the network.
 
 [**Explore the live library**](https://dpappo.github.io/ttc-design-system/) · [Browse the manual drawings](https://dpappo.github.io/ttc-design-system/#graphics) · [Download the offline kit](https://dpappo.github.io/ttc-design-system/ttc-design-system.zip) · [View the photo archive](https://dpappo.github.io/ttc-design-system/#photographs) · [Browse the research](https://dpappo.github.io/ttc-design-system/#sources)
 
@@ -15,7 +15,7 @@ This is an unofficial study of the Toronto Transit Commission’s visual languag
 Install the compiled package directly from GitHub Pages. It supports React 18.2 and 19, includes TypeScript declarations and needs only React at runtime.
 
 ```sh
-npm install https://dpappo.github.io/ttc-design-system/ttc-ui-1.1.0.tgz
+npm install https://dpappo.github.io/ttc-design-system/ttc-ui-1.2.0.tgz
 ```
 
 Import the stylesheet once in your application. The Station font loads from the package.
@@ -36,11 +36,11 @@ export function Bathurst() {
 
 [![Line 2 eastbound towards Kennedy with an accessible route to the left](docs/direction-signs.png)](https://dpappo.github.io/ttc-design-system/#direction-signs)
 
-**Working offline?** Extract the [full kit](https://dpappo.github.io/ttc-design-system/ttc-design-system.zip) and open `TTC Design System.html` in a browser. It embeds the examples, photographs, typeface and downloads. To install from the kit, keep the package archive intact and run `npm install ./ttc-ui-1.1.0.tgz` from the folder containing it.
+**Working offline?** Extract the [full kit](https://dpappo.github.io/ttc-design-system/ttc-design-system.zip) and open `TTC Design System.html` in a browser. It embeds the examples, photographs, typeface and downloads. To install from the kit, keep the package archive intact and run `npm install ./ttc-ui-1.2.0.tgz` from the folder containing it.
 
 ## Find a drawing
 
-[Search the graphic library](https://dpappo.github.io/ttc-design-system/#graphics/G-04-A001) by name or TTC code. Pick a drawing to change its size, compare the PDF colours, remove a dark panel or download an SVG. Each result links to its original page. For design tools, [download the complete SVG archive](https://dpappo.github.io/ttc-design-system/ttc-graphics.zip). It includes 600 numbered drawings, 15 assembled signs, a source index and a 75-entry sign schedule.
+[Search the graphic library](https://dpappo.github.io/ttc-design-system/#graphics/G-04-A001) by name or TTC code. Pick a drawing to change its size, compare the PDF colours, remove a dark panel or download an SVG. Each result links to its original page. For design tools, [download the complete SVG archive](https://dpappo.github.io/ttc-design-system/ttc-graphics.zip). The ZIP includes **974 SVGs**. The 600 graphic elements, 289 sign faces and 15 complete examples account for 904 drawings. A separate folder contains the 70 room symbols isolated from their captioned signs. The two shaded pole illustrations are PNG references.
 
 [![Wheelchair, elevator, subway, bus and streetcar drawings from the manual above the five rendered components](docs/pictograms.png)](https://dpappo.github.io/ttc-design-system/#graphics/G-04-A)
 
@@ -59,6 +59,18 @@ The upper row shows the [manual’s accessibility and general symbols](https://j
 
 The [September 2014 manual](https://joeclark.org/design/signage/TTC/2015/TTCWayfindingStandardsManual_201409.pdf) skips G-05. Its [printed page 52](https://joeclark.org/design/signage/TTC/2015/TTCWayfindingStandardsManual_201409.pdf#page=49) uses G-04-D128 twice. Both drawings are preserved as `G-04-D128-car` and `G-04-D128-platform`. The [manual index](https://dpappo.github.io/ttc-design-system/#manual) links to all 244 PDF sheets, compares module sizes and identifies which signs have separate detail sheets.
 
+### Find a finished sign
+
+[![Accessible washroom, priority seating, fares button and St George map from the sign library](docs/sign-faces.png)](https://dpappo.github.io/ttc-design-system/#graphics/A-20-049)
+
+| Section 4 artwork                                                         | Faces | Examples                                                                            |
+| ------------------------------------------------------------------------- | ----: | ----------------------------------------------------------------------------------- |
+| [Identification](https://dpappo.github.io/ttc-design-system/#graphics/A-) |    92 | Waiting areas, 70 room signs, stairwells and staff washrooms                        |
+| [Regulatory](https://dpappo.github.io/ttc-design-system/#graphics/B-)     |   169 | 148 danger and notice signs, vehicle decals and markers                             |
+| [Operational](https://dpappo.github.io/ttc-design-system/#graphics/C-)    |    28 | Elevator controls, intercoms, tactile directories, floor tags and four station maps |
+
+Open [A-20-049](https://dpappo.github.io/ttc-design-system/#graphics/A-20-049) and select **Symbol only** to export the accessible washroom pictogram separately. Use **Enlarge drawing** and **4×** to read the [St George westbound map](https://dpappo.github.io/ttc-design-system/#graphics/C-18-1B-P-W). The [manual index](https://dpappo.github.io/ttc-design-system/#manual) cross-references 75 sign types, 122 historical map entries, two stop pole illustrations and nine module sizes. The 2014 manual illustrates four of those map entries. The other rows lead to the relevant schedule.
+
 ### Use an original layout or compose a sign
 
 ```tsx
@@ -72,6 +84,7 @@ export function WayfindingStudy() {
       <Pictogram symbol="accessible" surface="light" size={48} />
       <Arrow direction="up-then-up-right" size={64} />
       <ManualGraphic code="G-04-A001" size={96} inkMode="proof" />
+      <ManualGraphic code="A-20-049" symbolOnly size={96} />
       <SignExample name="jane" size={560} />
     </>
   )
@@ -82,7 +95,7 @@ export function WayfindingStudy() {
 - `Arrow` supports every G-01 drawing. Unboxed arrows inherit the current text colour. The arrow size includes the clear space inside the module.
 - `ManualGraphic` renders any indexed plate. Its size is the full cell width. The default uses RGB signage colours. Set `inkMode="proof"` for the preview inks, `background={false}` to omit a dark panel or `label=""` beside an equivalent visible label.
 - `SignExample` preserves fixed text outlines from the route, typography and exit plates. Try `jane`, `queen`, `westbound` or `yongeExit`. Use `DirectionSign`, `PlatformHeader` and `ExitSign` for editable text.
-- The `ttc-ui/manual` entry exports `plates`, `signExamples` and `signTypes`. The main component entry loads only its own subset. The full set is also available as [individual SVGs in one ZIP](https://dpappo.github.io/ttc-design-system/ttc-graphics.zip).
+- The `ttc-ui/manual` entry exports `plates`, `signExamples`, `signTypes`, `faceSizes`, `modules` and `mapSchedule`. The main component entry loads only its own subset. The full set is also available as [individual SVGs in one ZIP](https://dpappo.github.io/ttc-design-system/ttc-graphics.zip).
 
 [![An upper-left arrow, U-turn, compound turn and two line badges in the manual and the React components](docs/arrows.png)](https://dpappo.github.io/ttc-design-system/#arrows)
 
@@ -165,7 +178,7 @@ npm run build
 python -B scripts/verify-graphics.py /path/to/standards.pdf
 ```
 
-The last command renders all 600 released SVGs in Chrome and compares them with PDFium rasters of the source cells. It reports outliers for review. A small difference is expected from antialiasing, grid rounding and RGB conversion. See [how the comparison works](docs/fidelity.md).
+The last command renders all 974 released SVGs in Chrome and compares them with PDFium rasters of the source cells. It reports outliers for review. A small difference is expected from antialiasing, grid rounding and RGB conversion. See [how the comparison works](docs/fidelity.md).
 
 ### Where to make changes
 

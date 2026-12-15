@@ -94,7 +94,7 @@ function Search({ close }: { close: () => void }) {
         group: 1,
         icon: ShapesIcon,
       }))
-    if (clean.startsWith('G-')) hits.unshift(...symbols)
+    if (/^[GABC]-/.test(clean)) hits.unshift(...symbols)
     else hits.push(...symbols)
   }
   useEffect(() => {
@@ -291,7 +291,7 @@ function App() {
               <Download name="ttc-design-system.zip">Full kit and offline guide · .zip</Download>
             )}
             <Download>React library · .tgz</Download>
-            <Download name="ttc-graphics.zip">600 SVG graphics · .zip</Download>
+            <Download name="ttc-graphics.zip">904 SVGs + 70 room symbols · .zip</Download>
             <Download name="tokens.css">CSS variables · .css</Download>
             <Download name="tokens.json">Design tokens · .json</Download>
             <a href="#installation" onClick={close}>

@@ -9,3 +9,4 @@ library/graphicData.ts
 library/coreData.ts
 library/exampleData.ts
 src/graphicIndex.ts
+library/sheetData.ts

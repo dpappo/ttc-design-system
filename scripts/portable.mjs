@@ -4,12 +4,14 @@ import { zipSync, strToU8 } from 'fflate'
 const read = (path) => readFileSync('dist/' + path)
 const toData = (name, type) => 'data:' + type + ';base64,' + read(name).toString('base64')
 const mime = {
+  'C-13-001.png': 'image/png',
+  'C-14-001.png': 'image/png',
   'ttc.svg': 'image/svg+xml',
   'tokens.css': 'text/css',
   'tokens.json': 'application/json',
   'graphics.json': 'application/json',
   'ttc-graphics.zip': 'application/zip',
-  'ttc-ui-1.1.0.tgz': 'application/gzip',
+  'ttc-ui-1.2.0.tgz': 'application/gzip',
 }
 for (const image of readdirSync('dist/photos')) mime['photos/' + image] = 'image/webp'
 const files = Object.fromEntries(Object.entries(mime).map(([key, type]) => [key, toData(key, type)]))
@@ -42,7 +44,7 @@ const name = 'TTC Design System.html'
 writeFileSync('release/' + name, html)
 const bundle = {
   [name]: strToU8(html),
-  'ttc-ui-1.1.0.tgz': read('ttc-ui-1.1.0.tgz'),
+  'ttc-ui-1.2.0.tgz': read('ttc-ui-1.2.0.tgz'),
   'tokens.json': read('tokens.json'),
   'ttc-graphics.zip': read('ttc-graphics.zip'),
   'tokens.css': read('tokens.css'),

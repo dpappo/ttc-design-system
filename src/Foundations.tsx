@@ -285,7 +285,7 @@ export function Iconography() {
           The solid head, open wheel and footrest follow G-04-A001. The elevator in A002 includes both a
           standing passenger and a seated passenger. Each symbol has a separate drawing for light
           backgrounds. <a href="#graphics/G-04-A">Inspect the access plates</a> or{' '}
-          <a href="#graphics">browse all 600 entries</a>.
+          <a href="#graphics">browse all 889 entries</a>.
         </p>
         <Code text={'<Pictogram symbol="accessible" size={48} />'} />
       </section>

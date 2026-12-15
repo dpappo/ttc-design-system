@@ -1,0 +1,127 @@
+"""Section 4 finished faces. Coordinates in PDF points, from the top left.
+Do not infer a drawing from a schedule row or a blank construction sheet.
+"""
+import re
+
+# Only the sheets containing labelled artwork. 133 is a caption without art.
+# 224 contains shaded renderings, not flat drawings. 227–232 list map codes
+# but only sheets 227 and 230 contain the four illustrated map faces.
+PAGES = [90, 97, *range(104, 112), 117, 120, 121, 124, 144, 145, 150,
+         *range(155, 180), 182, 185, 188, 191, 194, 198, 201, 210, 211,
+         214, 217, 227, 230]
+
+
+def captions(n, items):
+    for x, y, _, _, s, _ in items:
+        code = s.replace(' ', '')
+        if not re.fullmatch(r'[ABC]-\d\d-(?:\d{3}[AB]?|1[YB]-P-[NSEW])', code):
+            continue
+        if n >= 227 and y > 400:
+            continue
+        words = [t for l, top, _, _, t, _ in items if t and abs(x-l) < 5 and y+4 < top < y+19]
+        name = ' '.join(words).split('Size:')[0].strip()
+        for typo, replacement in [('Ver tical', 'Vertical'), ('PAint', 'Paint'),
+                                  ('Colection', 'Collection'), ('Googles', 'Goggles'),
+                                  ('Gloggles', 'Goggles'), ('Inmediate', 'Immediate')]:
+            name = name.replace(typo, replacement)
+        if code.startswith('A-21'):
+            name = 'Standard door' if code.endswith('A') else 'Automatic or sliding door'
+        if code.startswith('C-07'):
+            name += ' · ' + str(int(code[-1]) + 1) + ' levels'
+        assert name and code, (code, name)
+        yield code, x, y, name
+
+
+def windows(n, items):
+    labels = sorted(captions(n, items))
+    for code, x, y, name in labels:
+        # Left-aligned captions immediately below the artwork. A previous
+        # caption marks the end of the cell above, even with unequal rows.
+        right = min([u-5 for _, u, v, _ in labels if u > x+60 and abs(y-v)<40] + [562])
+        if n == 194 and code == 'B-12-020':
+            right = 334
+        above = max([v+24 for _, u, v, _ in labels if abs(u-x)<10 and v<y-40] + [119])
+        if n == 194 and code == 'B-12-010':
+            above = 520
+        if n in (210, 211) and y > 500:
+            above = 467
+        if n == 97 and y>400 or n == 117 and y>400 or n == 144 and y>400:
+            above = 405
+        yield code, name, (x-6, above, right, y-2)
+
+
+def maps(doc, objects):
+    # Assign each map by its row, not its code. The Eglinton West southbound
+    # and Wilson southbound entries have anomalous codes in the source.
+    rows = []
+    for n in range(227, 233):
+        page = doc[n-1]
+        words = sorted((round(y, 1), x, s) for x, y, _, _, s, _ in objects(page)
+                       if s and (450 if n in (227, 230) else 175) < y < 740)
+        for y, x, key in words:
+            if x > 140 or not re.fullmatch(r'\d+[YSBD]', key):
+                continue
+            cells = [(u, s) for v, u, s in words if abs(v-y) < 13]
+            station = ' '.join(s for u, s in cells if 142 < u < 280)
+            codes = [s for u, s in cells if 280 < u < 405]
+            directions = [s for u, s in cells if u > 405]
+            assert station and len(codes) == len(directions) == 2, (key, station, cells)
+            for code, direction in zip(codes, directions):
+                if code != '-':
+                    rows.append([key, station, code, direction, n])
+    assert len(rows) == 122
+    return rows
+
+
+def size_mm(key):
+    # Height, width as captioned. B-07 is a set of proportions without
+    # individual dimensions. Preserve the print dimensions of B-09 even
+    # though the illustrated panel has a different aspect ratio.
+    group, suffix = key[:4], key[5:]
+    if group == 'A-14':
+        return [65*(2+(int(suffix)-1)//2), 650]
+    if group == 'A-21':
+        return [25, 75 if suffix == '001A' else 150]
+    if group == 'B-07':
+        return None
+    if group == 'B-08':
+        return [140, 980 if suffix == '010' else 700]
+    if group == 'B-10':
+        return {'001':[250,160], '010':[80,160], '020':[100,200]}[suffix]
+    if group == 'B-12':
+        return {'005':[100,401], '010':[125,125], '020':[125,550]}.get(suffix, [100,200])
+    if group == 'C-07':
+        return [75+45*int(suffix[-1]), 410 if suffix[0]=='1' else 380]
+    if group == 'C-08':
+        return [120, 105 if suffix[0]=='1' else 80]
+    return {
+        'A-16':[430,830], 'A-17':[400,800], 'A-20':[225,150], 'A-22':[225,150],
+        'A-23':[50,50], 'B-01':[60,130], 'B-02':[90,130], 'B-04':[250,200],
+        'B-06':[200,200], 'B-09':[140,700], 'B-11':[125,500],
+        'C-01':[50,50], 'C-02':[50,50], 'C-03':[500,200], 'C-04':[500,200],
+        'C-05':[315,132], 'C-06':[230,230], 'C-18':[711,508],
+    }[group]
+
+
+def records(doc, faces, objects, room_layers):
+    import json
+    render_posts(doc)
+    sizes = {key:size_mm(key) for key in faces if size_mm(key)}
+    with open('library/sheetData.ts', 'w') as out:
+        out.write('// September 2014, §4.1. Generated by scripts/digitize.py.\n')
+        out.write('export const roomLayers:Record<string,number> = ' + json.dumps(room_layers) + '\n')
+        out.write('export const faceSizes:Record<string,[height:number,width:number]> = ')
+        out.write(json.dumps(sizes, separators=(',', ':'))+'\n')
+        out.write('export const mapSchedule:[id:string,station:string,code:string,direction:string,page:number][] = [\n')
+        for row in maps(doc, objects):
+            out.write('  '+json.dumps(row, ensure_ascii=False)+',\n')
+        out.write(']\n')
+
+
+def render_posts(doc):
+    # The two hardware views use PDF shadings and images. Keep them as
+    # reference PNGs, separate from the flat, all-path sign faces.
+    page = doc[223]
+    for family, left, right in [(13, 136, 235), (14, 353, 478)]:
+        image = page.render(scale=4, crop=(left, 88, 612-right, 145))
+        image.to_pil().save(f'public/C-{family}-001.png', optimize=True)

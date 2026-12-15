@@ -115,7 +115,7 @@ export const pages: Page[] = [
     'Graphic library',
     1,
     ShapesIcon,
-    'Browse all 600 numbered graphic entries in the September 2014 TTC manual. Select a drawing to inspect it, copy the React example or save the SVG.',
+    'Browse 600 graphic elements and 289 numbered sign faces in the September 2014 TTC manual. Select a drawing to inspect it, copy the React example or save the SVG.',
     'icons pictograms arrows accessible transit buttons symbols directional G-04 G-01 svg',
   ),
   section(

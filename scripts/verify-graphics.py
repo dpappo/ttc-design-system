@@ -10,12 +10,20 @@ from tempfile import TemporaryDirectory
 
 import numpy as np
 from PIL import Image
-from digitize import SHA, collect, pdf
+from digitize import SHA, collect, pdf, face_art, EXAMPLES
 
 source = Path(sys.argv[1])
 assert hashlib.sha256(source.read_bytes()).hexdigest() == SHA
 doc = pdf.PdfDocument(source)
 _, boxes = collect(doc)
+_, signs, rooms = face_art(doc)
+for key, box in signs.items():
+    boxes[key] = box
+    if key in rooms:
+        page, l, t, r, b = box
+        boxes[key+'-symbol'] = [page,l,t,r,t+r-l]
+for key, (n, _, *box) in EXAMPLES.items():
+    boxes[key]=[n,*box]
 with TemporaryDirectory() as tmp:
     path = Path(tmp) / 'rendered.json'
     subprocess.run(['node', 'scripts/render-graphics.mjs', str(path)], check=True)

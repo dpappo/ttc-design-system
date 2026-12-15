@@ -10,3 +10,6 @@ public/tokens.css
 !public/ttc-ui-1.0.0.tgz
 public/graphics.json
 public/ttc-graphics.zip
+
+__pycache__/
+!public/ttc-ui-1.1.0.tgz
